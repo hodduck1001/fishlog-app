@@ -9,6 +9,8 @@ export type ResizedImage = {
   dataUrl: string;
   /** 서버로 보낼 순수 base64 (앞의 "data:...;base64," 부분을 뗀 것) */
   base64: string;
+  /** 사진 저장소(Supabase Storage)에 올릴 파일 데이터 */
+  blob: Blob;
 };
 
 export async function resizeImage(file: File): Promise<ResizedImage> {
@@ -33,7 +35,10 @@ export async function resizeImage(file: File): Promise<ResizedImage> {
     // 4) JPEG로 변환
     const dataUrl = canvas.toDataURL("image/jpeg", JPEG_QUALITY);
     const base64 = dataUrl.split(",")[1];
-    return { dataUrl, base64 };
+    // base64 글자 → 실제 바이트 → Blob(파일)로 변환
+    const bytes = Uint8Array.from(atob(base64), (ch) => ch.charCodeAt(0));
+    const blob = new Blob([bytes], { type: "image/jpeg" });
+    return { dataUrl, base64, blob };
   } finally {
     URL.revokeObjectURL(objectUrl); // 메모리 정리
   }
