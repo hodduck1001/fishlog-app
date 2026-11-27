@@ -2,7 +2,7 @@
 // 낚시 일지 본문 (브라우저에서 실행).
 // 1) 화면이 열리면 Supabase에서 기록을 불러옴
 // 2) 연도·월을 고르면 lib/stats.ts로 통계를 계산해서 통계 영역에 넘김
-//    (연간 요약 → 이번 달 통계 → 월별 추이 → 어종별 표 → 포인트 랭킹)
+//    (연간 요약 → 이번 달 통계 → 월별 추이 → 포인트 랭킹)
 // 3) 날짜별 / 어종별 / 지역별 탭으로 묶어서 카드 목록을 보여줌
 //    포인트 랭킹에서 포인트를 누르면 그 포인트(그 기간) 기록만 보여줌
 
@@ -10,7 +10,6 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { deleteCatch, fetchCatches, type Catch } from "@/lib/catches";
 import {
-  computeSpeciesTable,
   computeSpotRanking,
   computeStats,
   computeYearSummary,
@@ -90,7 +89,6 @@ export default function LogClient() {
       yearSummary: computeYearSummary(catchList, year),
       stats: computeStats(catchList, monthKey),
       yearTrend: computeYearTrend(catchList, year),
-      speciesTable: computeSpeciesTable(catchList, monthKey),
     }),
     [catchList, year, monthKey],
   );
@@ -225,7 +223,7 @@ export default function LogClient() {
         {groups.map((g) => (
           <div key={g.key} className="flex flex-col gap-2">
             <h3 className="mt-2 text-sm font-bold text-slate-700">
-              {g.label} <span className="font-normal text-slate-500">· {g.items.length}마리</span>
+              {g.label} <span className="font-normal text-slate-500">· {g.fishCount}마리</span>
             </h3>
             {g.items.map((c) => (
               <CatchCard

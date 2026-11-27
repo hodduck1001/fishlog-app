@@ -9,7 +9,7 @@ import { useRouter } from "next/navigation";
 import { resizeImage, type ResizedImage } from "@/lib/resize-image";
 import { getSpeciesById } from "@/lib/species";
 import { getTodayMMDD } from "@/lib/season";
-import { autoSelectId, requestIdentify } from "@/lib/identify-api";
+import { autoSelectId, countWarning, requestIdentify } from "@/lib/identify-api";
 import { readPhotoMeta, type PhotoMeta } from "@/lib/photo-meta";
 import { saveHandoff } from "@/lib/catch-handoff";
 import type { IdentifyResult } from "@/lib/identify-types";
@@ -140,6 +140,20 @@ export default function IdentifyClient() {
           selectedId={selectedId}
           onSelect={setSelectedId}
         />
+      )}
+
+      {/* ── 4-c. 사진 속 마릿수 (AI 추정 — 일지로 넘어가면 마릿수 기본값) ── */}
+      {result?.is_fish && result.count_estimate !== null && (
+        <div className="rounded-xl bg-white p-3 text-sm shadow-sm">
+          <p>
+            🔢 사진 속 마릿수(AI 추정): <b>약 {result.count_estimate}마리</b>
+          </p>
+          {countWarning(result.count_estimate, result.count_confidence) && (
+            <p className="mt-1 text-xs text-amber-800">
+              ⚠️ {countWarning(result.count_estimate, result.count_confidence)}
+            </p>
+          )}
+        </div>
       )}
 
       {/* ── 5. 일지에 기록하기 (어종이 정해졌을 때) ── */}

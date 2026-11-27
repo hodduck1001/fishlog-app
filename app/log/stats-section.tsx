@@ -1,10 +1,10 @@
 // 통계 영역 (위에서부터)
 //  1. 연간 요약 (작은 카드 한 줄)        2. 이번 달 통계 (요약 숫자 + AI 월간 리포트 + 주요 채비 Top 3)
-//  3. 월별 조과 추이 (고른 연도 1~12월)  4. 이번 달 어종별 마릿수 표
-//  5. 포인트 랭킹 (연간/월간 탭, 누르면 그 포인트 기록만 보기)
+//  3. 월별 조과 추이 (고른 연도 1~12월)  4. 포인트 랭킹 (연간/월간 탭, 누르면 그 포인트 기록만 보기)
+//  (이번 달 어종별 마릿수 표는 2026-11-28 요청으로 뺌)
 // 계산은 lib/stats.ts, 연도·월 선택과 포인트 필터는 log-client.tsx가 담당
 
-import type { LogStats, SpeciesRow, SpotRow, YearSummary } from "@/lib/stats";
+import type { LogStats, SpotRow, YearSummary } from "@/lib/stats";
 import { formatWeight } from "@/lib/catches";
 import { MonthlyTrendChart } from "./stats-charts";
 import MonthlyReport from "./monthly-report";
@@ -16,7 +16,6 @@ type Props = {
   yearSummary: YearSummary;
   stats: LogStats; // 고른 달 통계
   yearTrend: LogStats["monthlyTrend"];
-  speciesTable: SpeciesRow[];
   ranking: SpotRow[];
   rankingTab: RankingTab;
   onRankingTab: (tab: RankingTab) => void;
@@ -85,39 +84,7 @@ export default function StatsSection(props: Props) {
         <MonthlyTrendChart data={props.yearTrend} />
       </Card>
 
-      {/* ── 4. 어종별 마릿수 표 ── */}
-      <Card title={`${monthNum}월 어종별 마릿수`}>
-        {props.speciesTable.length > 0 ? (
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="border-b border-slate-200 text-left text-xs text-slate-500">
-                <th className="py-1.5 pr-2 font-semibold">어종</th>
-                <th className="py-1.5 pr-2 text-right font-semibold">마릿수</th>
-                <th className="py-1.5 pr-2 text-right font-semibold">최대 크기</th>
-                <th className="py-1.5 font-semibold">주요 채비</th>
-              </tr>
-            </thead>
-            <tbody>
-              {props.speciesTable.map((r) => (
-                <tr key={r.speciesId} className="border-b border-slate-100 align-top last:border-0">
-                  <td className="py-2 pr-2 font-semibold whitespace-nowrap">{r.name}</td>
-                  <td className="py-2 pr-2 text-right whitespace-nowrap text-sky-700">{r.count}마리</td>
-                  <td className="py-2 pr-2 text-right text-xs whitespace-nowrap">
-                    {[r.maxLength !== null ? `${r.maxLength}cm` : null, r.maxWeight !== null ? formatWeight(r.maxWeight) : null]
-                      .filter(Boolean)
-                      .join(" · ") || "-"}
-                  </td>
-                  <td className="py-2 text-xs break-keep text-slate-600">{r.mainRig ?? "-"}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        ) : (
-          <p className="py-4 text-center text-sm text-slate-500">{monthNum}월 기록이 없어요.</p>
-        )}
-      </Card>
-
-      {/* ── 5. 포인트 랭킹 ── */}
+      {/* ── 4. 포인트 랭킹 ── */}
       <div className="rounded-xl bg-white p-4 shadow-sm">
         <h3 className="font-semibold">📍 많이 잡은 포인트 Top 5</h3>
         {/* 연간 / 월간 탭 (제목 아래 한 줄 — 좁은 화면에서도 글자가 꺾이지 않게) */}

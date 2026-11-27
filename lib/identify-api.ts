@@ -36,3 +36,20 @@ export function autoSelectId(result: IdentifyResult): string | null {
   }
   return null;
 }
+
+// ── 마릿수 추정 안내 ─────────────────────────────────────────────────
+
+/** 추정 마릿수가 이 이상이면 "많아서 정확하지 않을 수 있어요" */
+export const MANY_FISH = 10;
+/** 마릿수 확신도가 이보다 낮으면 직접 확인 안내 */
+export const COUNT_CONFIDENCE_THRESHOLD = 0.6;
+
+/** AI 추정 마릿수를 그대로 믿기 어려울 때 안내 문구 (믿을 만하면 null) */
+export function countWarning(estimate: number | null, confidence: number | null): string | null {
+  if (estimate === null) return null;
+  if (estimate >= MANY_FISH) return "많아서 정확하지 않을 수 있어요. 직접 확인해 주세요";
+  if (confidence !== null && confidence < COUNT_CONFIDENCE_THRESHOLD) {
+    return "겹치거나 가려진 개체가 있어 정확하지 않을 수 있어요. 직접 확인해 주세요";
+  }
+  return null;
+}

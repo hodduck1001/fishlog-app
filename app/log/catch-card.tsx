@@ -59,10 +59,17 @@ export default function CatchCard({ item, showDate, onDelete }: Props) {
         <div className="min-w-0 flex-1 text-sm">
           <div className="flex items-start justify-between gap-2">
             <p className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
-              <span className="text-base font-bold">{item.species_name}</span>
-              {/* "42cm" / "1.0kg" / 둘 다 있으면 "42cm · 1.0kg" */}
+              <span className="text-base font-bold">
+                {item.species_name}
+                {/* 여러 마리면 "갈치 ×15" */}
+                {item.count > 1 && <span className="ml-0.5 text-emerald-700"> ×{item.count}</span>}
+              </span>
+              {/* 최대어 크기: "42cm" / "1.2kg" / 둘 다 있으면 "42cm · 1.2kg" (여러 마리면 "최대 42cm") */}
               {formatSize(item) && (
-                <span className="font-semibold text-sky-700">{formatSize(item)}</span>
+                <span className="font-semibold text-sky-700">
+                  {item.count > 1 && <span className="text-xs font-normal text-slate-500">최대 </span>}
+                  {formatSize(item)}
+                </span>
               )}
               {/* 금어기 중 잡은 기록이면 작은 배지 (빨강: 금어기 / 노랑: 고시에 따라 다름) */}
               {caughtInClosedSeason && seasonWarning && (

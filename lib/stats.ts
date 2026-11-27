@@ -5,8 +5,10 @@
 //  1. 연간 요약        computeYearSummary  (총 마릿수·어종 수·최다 어종·출조 일수·최대어)
 //  2. 이번 달 통계      computeStats        (AI 월간 리포트도 이 값을 그대로 씀)
 //  3. 월별 조과 추이    computeYearTrend    (고른 연도 1~12월)
-//  4. 어종별 마릿수 표  computeSpeciesTable (어종 | 마릿수 | 최대 크기 | 주요 채비)
-//  5. 포인트 랭킹      computeSpotRanking  (포인트, 없으면 시·군·구로 묶어 Top 5)
+//  4. 포인트 랭킹      computeSpotRanking  (포인트, 없으면 시·군·구로 묶어 Top 5)
+//
+// ⚠️ "마릿수"는 모두 기록 건수가 아니라 count(한 기록의 마릿수) 합계로 계산 — 갈치 15마리를 한 번에 기록해도 15마리
+//    (출조 일수·잡은 어종 수처럼 "몇 날·몇 종"을 세는 값과, 내가 쓴 채비 순위(사용 횟수)는 건수 그대로)
 
 import type { Catch } from "@/lib/catches";
 import {
@@ -30,10 +32,18 @@ export type LogStats = {
   monthlyTrend: { month: string; label: string; count: number }[]; // 최근 6개월 조과
 };
 
-/** 이름별 개수를 세서 많은 순으로 정렬 */
-function countBy(names: string[]): CountItem[] {
+/** 기록들의 마릿수 합계 (count 합) */
+export function sumCount(catches: Pick<Catch, "count">[]): number {
+  return catches.reduce((sum, c) => sum + c.count, 0);
+}
+
+/** 이름별 마릿수(count 합)를 세서 많은 순으로 정렬 — 이름이 빈 기록은 뺌 */
+function countBy(catches: Catch[], nameOf: (c: Catch) => string | null | undefined): CountItem[] {
   const map = new Map<string, number>();
-  for (const name of names) map.set(name, (map.get(name) ?? 0) + 1);
+  for (const c of catches) {
+    const name = nameOf(c)?.trim();
+    if (name) map.set(name, (map.get(name) ?? 0) + c.count);
+  }
   return [...map.entries()]
     .map(([name, count]) => ({ name, count }))
     .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, "ko"));
@@ -42,24 +52,17 @@ function countBy(names: string[]): CountItem[] {
 const monthOf = (c: Catch) => toKstMonthKey(new Date(c.caught_at)); // "2026-11" (한국 시간)
 const yearOf = (c: Catch) => Number(monthOf(c).slice(0, 4));
 
-/** 가장 많이 나온 값 하나 (없으면 null) */
-function mostCommon(values: (string | null)[]): string | null {
-  return countBy(values.map((v) => v?.trim() ?? "").filter(Boolean))[0]?.name ?? null;
-}
-
 /** 월 통계 계산. thisMonth = 화면에서 고른 달 "2026-11" */
 export function computeStats(catches: Catch[], thisMonth: string): LogStats {
   const thisMonthCatches = catches.filter((c) => monthOf(c) === thisMonth);
 
-  const speciesThisMonth = countBy(thisMonthCatches.map((c) => c.species_name));
+  const speciesThisMonth = countBy(thisMonthCatches, (c) => c.species_name);
 
   const longest = thisMonthCatches
     .filter((c) => c.length_cm !== null)
     .sort((a, b) => b.length_cm! - a.length_cm!)[0];
 
-  const topRigs = countBy(
-    catches.map((c) => c.rig?.trim() ?? "").filter((rig) => rig !== ""),
-  ).slice(0, 3);
+  const topRigs = countBy(catches, (c) => c.rig).slice(0, 3); // 그 채비로 잡은 마릿수 순
 
   // 고른 달까지 최근 6개월 (기록이 없는 달도 0으로 표시) — AI 월간 리포트용
   const monthlyTrend = Array.from({ length: 6 }, (_, i) => {
@@ -67,14 +70,14 @@ export function computeStats(catches: Catch[], thisMonth: string): LogStats {
     return {
       month,
       label: `${Number(month.slice(5))}월`,
-      count: catches.filter((c) => monthOf(c) === month).length,
+      count: sumCount(catches.filter((c) => monthOf(c) === month)),
     };
   });
 
   return {
     monthLabel: formatMonthKey(thisMonth),
-    totalThisMonth: thisMonthCatches.length,
-    totalAll: catches.length,
+    totalThisMonth: sumCount(thisMonthCatches),
+    totalAll: sumCount(catches),
     speciesThisMonth,
     topSpeciesThisMonth: speciesThisMonth[0] ?? null,
     longestThisMonth: longest
@@ -99,12 +102,12 @@ export type YearSummary = {
 
 export function computeYearSummary(catches: Catch[], year: number): YearSummary {
   const list = catches.filter((c) => yearOf(c) === year);
-  const species = countBy(list.map((c) => c.species_name));
+  const species = countBy(list, (c) => c.species_name);
   const longest = list.filter((c) => c.length_cm !== null).sort((a, b) => b.length_cm! - a.length_cm!)[0];
   const heaviest = list.filter((c) => c.weight_g !== null).sort((a, b) => b.weight_g! - a.weight_g!)[0];
   return {
     year,
-    total: list.length,
+    total: sumCount(list),
     speciesCount: new Set(list.map((c) => c.species_id)).size,
     topSpecies: species[0] ?? null,
     tripDays: new Set(list.map((c) => toKstDateKey(new Date(c.caught_at)))).size,
@@ -118,44 +121,11 @@ export function computeYearSummary(catches: Catch[], year: number): YearSummary 
 export function computeYearTrend(catches: Catch[], year: number): LogStats["monthlyTrend"] {
   return Array.from({ length: 12 }, (_, i) => {
     const month = `${year}-${String(i + 1).padStart(2, "0")}`;
-    return { month, label: `${i + 1}월`, count: catches.filter((c) => monthOf(c) === month).length };
+    return { month, label: `${i + 1}월`, count: sumCount(catches.filter((c) => monthOf(c) === month)) };
   });
 }
 
-// ── 4. 이번 달 어종별 마릿수 표 ─────────────────────────────────────────
-
-export type SpeciesRow = {
-  speciesId: string;
-  name: string;
-  count: number;
-  maxLength: number | null; // 가장 긴 길이(cm)
-  maxWeight: number | null; // 가장 무거운 무게(g)
-  mainRig: string | null; // 이 달에 이 어종에 가장 많이 쓴 채비
-};
-
-export function computeSpeciesTable(catches: Catch[], month: string): SpeciesRow[] {
-  const bySpecies = new Map<string, Catch[]>();
-  for (const c of catches) {
-    if (monthOf(c) !== month) continue;
-    bySpecies.set(c.species_id, [...(bySpecies.get(c.species_id) ?? []), c]);
-  }
-  const max = (vals: (number | null)[]) => {
-    const nums = vals.filter((v): v is number => v !== null);
-    return nums.length > 0 ? Math.max(...nums) : null;
-  };
-  return [...bySpecies.entries()]
-    .map(([speciesId, list]) => ({
-      speciesId,
-      name: list[0].species_name,
-      count: list.length,
-      maxLength: max(list.map((c) => c.length_cm)),
-      maxWeight: max(list.map((c) => c.weight_g)),
-      mainRig: mostCommon(list.map((c) => c.rig)),
-    }))
-    .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, "ko"));
-}
-
-// ── 5. 포인트 랭킹 ────────────────────────────────────────────────────
+// ── 4. 포인트 랭킹 ────────────────────────────────────────────────────
 
 /**
  * 포인트로 묶는 기준: 포인트 이름(spot_name)이 있으면 "포인트 + 시·군·구",
@@ -190,12 +160,12 @@ export function computeSpotRanking(catches: Catch[], period: RankingPeriod, limi
   }
   return [...bySpot.entries()]
     .map(([key, list]) => {
-      const species = countBy(list.map((c) => c.species_name));
+      const species = countBy(list, (c) => c.species_name);
       return {
         key,
         spot: list[0].spot_name?.trim() || null,
         area: list[0].city ?? list[0].province,
-        count: list.length,
+        count: sumCount(list),
         mainSpecies: species.length > 1 ? `${species[0].name} 외 ${species.length - 1}종` : species[0].name,
         lastVisit: list.map((c) => c.caught_at).sort().at(-1)!,
       };
@@ -240,6 +210,7 @@ export type CatchGroup = {
   key: string;
   label: string;
   items: Catch[];
+  fishCount: number; // 이 묶음의 마릿수 (count 합)
 };
 
 const NO_REGION = "지역 미입력";
@@ -264,8 +235,10 @@ export function groupCatches(catches: Catch[], by: GroupBy): CatchGroup[] {
       label = key;
     }
 
-    if (!groups.has(key)) groups.set(key, { key, label, items: [] });
-    groups.get(key)!.items.push(c);
+    if (!groups.has(key)) groups.set(key, { key, label, items: [], fishCount: 0 });
+    const g = groups.get(key)!;
+    g.items.push(c);
+    g.fishCount += c.count;
   }
 
   const list = [...groups.values()];
@@ -277,6 +250,6 @@ export function groupCatches(catches: Catch[], by: GroupBy): CatchGroup[] {
   return list.sort((a, b) => {
     if (a.key === NO_REGION) return 1;
     if (b.key === NO_REGION) return -1;
-    return b.items.length - a.items.length;
+    return b.fishCount - a.fishCount;
   });
 }

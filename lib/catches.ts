@@ -18,8 +18,9 @@ export type Catch = {
   province: string | null; // 시·도 (예: 충청남도) — supabase/add-region-parts.sql로 추가
   city: string | null; // 시·군·구 (예: 태안군)
   spot_name: string | null; // 포인트 (예: 비응항, 외연도 남쪽 여)
-  length_cm: number | null;
-  weight_g: number | null; // 무게(g). 길이·무게 모두 선택 입력
+  length_cm: number | null; // 최대어 길이(cm)
+  count: number; // 마릿수 (1 이상, 기본 1) — supabase/add-count.sql로 추가. 모든 통계는 이 값의 합계로 계산
+  weight_g: number | null; // 최대어 무게(g). 길이·무게 모두 선택 입력
   rig: string | null;
   bait: string | null;
   memo: string | null;
@@ -43,7 +44,7 @@ function toFriendlyError(error: { code?: string; message: string }): Error {
   // PGRST204: 없는 컬럼에 저장하려 함 → 컬럼 추가 SQL을 아직 실행하지 않은 경우
   if (error.code === "PGRST204") {
     return new Error(
-      "DB에 새 칸(무게·지역 등)이 아직 없어요. supabase/add-weight.sql, supabase/add-region-parts.sql을 SQL Editor에서 실행해 주세요.",
+      "DB에 새 칸(무게·지역·마릿수 등)이 아직 없어요. supabase/add-weight.sql, add-region-parts.sql, add-count.sql을 SQL Editor에서 실행해 주세요.",
     );
   }
   // 42501: 테이블 권한(GRANT) 또는 정책(RLS)에 막힘
@@ -90,6 +91,7 @@ function normalize(c: Catch): Catch {
     ...c,
     length_cm: toNumber(c.length_cm),
     weight_g: toNumber(c.weight_g),
+    count: Math.max(1, Math.round(Number(c.count ?? 1)) || 1), // 칸이 아직 없거나 이상한 값이면 1
     ai_confidence: toNumber(c.ai_confidence),
     province: c.province ?? null,
     city: c.city ?? null,
@@ -102,7 +104,7 @@ export function formatWeight(grams: number): string {
   return grams >= 1000 ? `${Number((grams / 1000).toFixed(2))}kg` : `${Math.round(grams)}g`;
 }
 
-/** 카드에 보여줄 크기: "42cm", "1.0kg", 둘 다 있으면 "42cm · 1.0kg" */
+/** 카드에 보여줄 크기(최대어): "42cm", "1.2kg", 둘 다 있으면 "42cm · 1.2kg" */
 export function formatSize(c: Pick<Catch, "length_cm" | "weight_g">): string {
   return [
     c.length_cm !== null ? `${c.length_cm}cm` : null,

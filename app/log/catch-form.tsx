@@ -7,7 +7,8 @@
 //   ① 사진 EXIF에서 촬영 날짜·GPS 꺼내기  → 날짜 칸 채우기, GPS는 /api/region으로 시·도/시·군·구 자동 선택
 //      (지역 = 시·도 드롭다운 → 시·군·구 드롭다운 → 포인트 직접 입력. 목록은 data/regions.json)
 //   ② 사진을 1024px로 줄여 /api/identify로 어종 판별 (기능 1과 같은 함수·같은 후보 선택 UI)
-//   ③ 채비·미끼 칸이 비어 있으면 칩 2줄: "내가 쓴 것"(내 기록, 같은 어종 먼저·많이 쓴 순) / "추천"(species.json)
+//      + 사진 속 마릿수 추정 → "마릿수" 칸 기본값 (AI 추정 · 수정 가능)
+//   ③ 채비·미끼는 콤보박스: 입력칸을 누르면 목록이 펼쳐짐 — "내가 쓴 것"(내 기록, 같은 어종 먼저·많이 쓴 순) / "추천"(species.json)
 // "저장하기" → (새 사진이 있으면) Supabase Storage에 올리고 → catches 테이블에 추가/수정 → /log로 이동
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
@@ -15,7 +16,7 @@ import { useRouter } from "next/navigation";
 import { fromDataUrl, resizeImage, type ResizedImage } from "@/lib/resize-image";
 import { clearHandoff, type CatchHandoff } from "@/lib/catch-handoff";
 import { readPhotoMeta, type PhotoMeta } from "@/lib/photo-meta";
-import { autoSelectId, requestIdentify } from "@/lib/identify-api";
+import { autoSelectId, countWarning, requestIdentify } from "@/lib/identify-api";
 import type { IdentifyResult } from "@/lib/identify-types";
 import { SPECIES, getDefaultMeasure, getSpeciesById, splitOptions, type Species } from "@/lib/species";
 import {
@@ -30,6 +31,7 @@ import {
   type NewCatch,
 } from "@/lib/catches";
 import { rankMyGear } from "@/lib/stats";
+import GearCombobox from "./gear-combobox";
 import { toDatetimeLocalValue } from "@/lib/date-utils";
 import { PROVINCES, citiesOf, splitRegionText } from "@/lib/regions";
 import PhotoPicker from "@/components/photo-picker";
@@ -117,6 +119,12 @@ function CatchForm({
 
   // ── 입력값 (수정 모드면 기존 기록 값으로 시작) ──
   const [speciesId, setSpeciesId] = useState(initial?.species_id ?? handoff?.speciesId ?? "");
+  // 마릿수: 수정 모드는 저장된 값, 판별 화면에서 넘어오면 AI 추정값, 아니면 1
+  const [countText, setCountText] = useState(() =>
+    String(initial?.count ?? handoff?.aiResult.count_estimate ?? 1),
+  );
+  // 지금 칸의 값이 AI 추정값 그대로인지 (사용자가 고치면 false → "AI 추정" 표시와 안내가 사라짐)
+  const [countFromAi, setCountFromAi] = useState(!initial && !!handoff?.aiResult.count_estimate);
   const [caughtAt, setCaughtAt] = useState(() => { // "2026-11-22T14:30"
     if (initial) return toDatetimeLocalValue(new Date(initial.caught_at));
     if (handoff?.takenAt) return toDatetimeLocalValue(new Date(handoff.takenAt));
@@ -169,10 +177,18 @@ function CatchForm({
   const species = speciesId ? getSpeciesById(speciesId) : undefined;
   const rigOptions = species ? splitOptions(species.rig.method) : [];
   const baitOptions = species ? splitOptions(species.rig.bait) : [];
-  const myRigs = rankMyGear(gearRows, "rig", speciesId);
-  const myBaits = rankMyGear(gearRows, "bait", speciesId);
+  // 목록 안에서 스크롤되니 칩 때(6개)보다 넉넉히
+  const myRigs = rankMyGear(gearRows, "rig", speciesId, 20);
+  const myBaits = rankMyGear(gearRows, "bait", speciesId, 20);
   const lengthNum = Number(lengthCm);
   const minSize = species?.min_size;
+  const countNum = Number(countText);
+  const aiCount = ai.status === "done" ? ai.result.count_estimate : null;
+  const countNotice = countFromAi && ai.status === "done" ? countWarning(aiCount, ai.result.count_confidence) : null;
+  function changeCount(next: string) {
+    setCountText(next);
+    setCountFromAi(false);
+  }
   const isUndersized =
     !!minSize && lengthCm !== "" && lengthNum > 0 && lengthNum <= minSize.value;
   // 무게: 지금 어종의 단위로 보여 주고(weightText), 저장은 그램(weightGrams)
@@ -208,6 +224,9 @@ function CatchForm({
 
     setPhotoBusy(true);
     setFromIdentify(false);
+    if (countFromAi) {
+      setCountText("1"); // 새 사진의 AI 추정을 기다리는 동안
+    }
     setAi({ status: "idle" });
     setSpeciesId("");
     setSaveError(null);
@@ -303,6 +322,11 @@ function CatchForm({
       setAi({ status: "done", result });
       const id = autoSelectId(result); // 확신도 0.6 이상이면 자동 선택
       if (id) setSpeciesId(id);
+      // 마릿수: 사용자가 직접 고치지 않았으면 AI 추정값으로 (새 기록이거나 AI 값을 쓰던 중일 때)
+      if (result.count_estimate && (countFromAi || (!initial && countText === "1"))) {
+        setCountText(String(result.count_estimate));
+        setCountFromAi(true);
+      }
     } catch (err) {
       if (isLatest()) {
         setAi({
@@ -322,6 +346,9 @@ function CatchForm({
     const caughtDate = new Date(caughtAt);
     if (!caughtAt || Number.isNaN(caughtDate.getTime())) {
       return setSaveError("잡은 날짜와 시각을 입력해 주세요.");
+    }
+    if (!(Number.isInteger(countNum) && countNum >= 1 && countNum <= 9999)) {
+      return setSaveError("마릿수는 1 이상의 정수로 입력해 주세요.");
     }
     if (lengthCm !== "" && !(lengthNum > 0 && lengthNum < 1000)) {
       return setSaveError("길이는 0보다 큰 숫자(cm)로 입력해 주세요.");
@@ -354,6 +381,7 @@ function CatchForm({
         province: place.province || null,
         city: place.city || null,
         spot_name: place.spot.trim() || null,
+        count: countNum,
         length_cm: lengthCm === "" ? null : Math.round(lengthNum * 10) / 10,
         weight_g: weightGrams === null ? null : Math.round(weightGrams * 10) / 10, // kg으로 입력했어도 g로 저장
         rig: rig.trim() || null,
@@ -379,9 +407,9 @@ function CatchForm({
     }
   }
 
-  // ── 길이·무게 입력칸 (둘 다 선택 입력) ──
+  // ── 최대어 길이·무게 입력칸 (둘 다 선택 입력. 여러 마리면 가장 큰 개체 기준) ──
   const lengthSection = (
-    <Section title="📏 길이 (cm)">
+    <Section title="📏 최대어 길이 (cm)">
       <input
         type="number"
         inputMode="decimal"
@@ -399,12 +427,18 @@ function CatchForm({
           {minSize.unit} 이하는 잡으면 안 돼요.
         </p>
       )}
+      {minSize && (
+        <Hint>
+          ⓘ 방류 경고는 최대어 기준이에요. 금지체장({minSize.measure} {minSize.value}
+          {minSize.unit}) 이하 개체는 방류 대상이에요.
+        </Hint>
+      )}
       {species && !minSize && <Hint>{withTopic(species.name_ko)} 법정 금지체장이 없어요.</Hint>}
     </Section>
   );
 
   const weightSection = (
-    <Section title={`⚖️ 무게 (${weightUnit})`}>
+    <Section title={`⚖️ 최대어 무게 (${weightUnit})`}>
       <input
         type="number"
         inputMode="decimal"
@@ -568,6 +602,49 @@ function CatchForm({
         {regionStatus === "error" && <Hint>지역 찾기에 실패했어요. 직접 골라 주세요.</Hint>}
       </Section>
 
+      {/* ── 마릿수 (AI 추정이 기본값, −/+ 또는 직접 입력) ── */}
+      <Section title="🔢 마릿수">
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => changeCount(String(Math.max(1, (Number.isFinite(countNum) ? Math.round(countNum) : 1) - 1)))}
+            disabled={countNum <= 1}
+            aria-label="한 마리 빼기"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-slate-300 bg-white text-xl font-bold text-slate-700 disabled:opacity-40"
+          >
+            −
+          </button>
+          <input
+            type="number"
+            inputMode="numeric"
+            min="1"
+            step="1"
+            value={countText}
+            onChange={(e) => changeCount(e.target.value)}
+            aria-label="마릿수"
+            className="h-11 w-20 rounded-lg border border-slate-300 bg-white text-center text-lg font-bold text-slate-900"
+          />
+          <button
+            type="button"
+            onClick={() => changeCount(String((Number.isFinite(countNum) ? Math.round(countNum) : 0) + 1))}
+            aria-label="한 마리 더하기"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-slate-300 bg-white text-xl font-bold text-slate-700"
+          >
+            +
+          </button>
+          <span className="text-sm whitespace-nowrap text-slate-600">마리</span>
+        </div>
+        {countFromAi && (
+          <span className="self-start rounded-full bg-violet-100 px-2.5 py-1 text-xs font-semibold text-violet-800">
+            🤖 AI 추정 · 수정 가능
+          </span>
+        )}
+        {countNotice && (
+          <p className="rounded-lg border border-amber-300 bg-amber-50 p-2.5 text-sm text-amber-900">⚠️ {countNotice}</p>
+        )}
+        {ai.status === "loading" && !initial && <Hint>AI가 사진 속 마릿수도 세는 중…</Hint>}
+      </Section>
+
       {/* ── 크기: 기본 칸(어류=길이, 연체동물=무게)을 먼저, 다른 칸은 버튼으로 펼치기 ── */}
       {defaultMeasure === "length" ? lengthSection : weightSection}
       {showSecondary ? (
@@ -578,31 +655,31 @@ function CatchForm({
           onClick={() => setSecondaryOpen(true)}
           className="self-start text-sm text-sky-700"
         >
-          + {defaultMeasure === "length" ? `무게(${weightUnit})` : "길이(cm)"}도 입력하기
+          + 최대어 {defaultMeasure === "length" ? `무게(${weightUnit})` : "길이(cm)"}도 입력하기
         </button>
       )}
 
       {/* ── 채비·미끼 ── */}
       <Section title="🎣 사용 채비">
-        <input
-          type="text"
+        <GearCombobox
+          label="사용 채비"
           value={rig}
-          onChange={(e) => setRig(e.target.value)}
-          placeholder="직접 입력하거나 아래에서 골라 주세요"
-          className={inputClass}
+          onChange={setRig}
+          mine={myRigs}
+          recommended={rigOptions}
+          placeholder="눌러서 고르거나 직접 입력"
         />
-        {rig.trim() === "" && <GearChips mine={myRigs} recommended={rigOptions} onPick={setRig} />}
       </Section>
 
       <Section title="🪱 사용 미끼">
-        <input
-          type="text"
+        <GearCombobox
+          label="사용 미끼"
           value={bait}
-          onChange={(e) => setBait(e.target.value)}
-          placeholder="직접 입력하거나 아래에서 골라 주세요"
-          className={inputClass}
+          onChange={setBait}
+          mine={myBaits}
+          recommended={baitOptions}
+          placeholder="눌러서 고르거나 직접 입력"
         />
-        {bait.trim() === "" && <GearChips mine={myBaits} recommended={baitOptions} onPick={setBait} />}
       </Section>
 
       {/* ── 메모 ── */}
@@ -674,59 +751,4 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 
 function Hint({ children }: { children: React.ReactNode }) {
   return <p className="text-xs text-slate-500">{children}</p>;
-}
-
-/**
- * 채비·미끼 칸이 비어 있을 때 보이는 칩 2줄 (누르면 입력칸에 채워짐)
- *  1줄 "내가 쓴 것": 내 기록에서 (같은 어종 먼저, 많이 쓴 순, 최대 6개)
- *  2줄 "추천": species.json의 rig 값 (내가 쓴 것과 겹치면 뺌)
- */
-function GearChips({
-  mine,
-  recommended,
-  onPick,
-}: {
-  mine: string[];
-  recommended: string[];
-  onPick: (value: string) => void;
-}) {
-  const rest = recommended.filter((r) => !mine.includes(r));
-  if (mine.length === 0 && rest.length === 0) return null;
-  return (
-    <div className="flex flex-col gap-1.5">
-      <ChipRow label="내가 쓴 것" options={mine} onPick={onPick} tone="mine" />
-      <ChipRow label="추천" options={rest} onPick={onPick} tone="recommended" />
-    </div>
-  );
-}
-
-function ChipRow({
-  label,
-  options,
-  onPick,
-  tone,
-}: {
-  label: string;
-  options: string[];
-  onPick: (value: string) => void;
-  tone: "mine" | "recommended";
-}) {
-  if (options.length === 0) return null;
-  return (
-    <div className="flex flex-wrap items-center gap-1.5">
-      <span className="w-14 shrink-0 text-xs text-slate-500">{label}</span>
-      {options.map((opt) => (
-        <button
-          key={opt}
-          type="button"
-          onClick={() => onPick(opt)}
-          className={`max-w-full truncate rounded-full border px-2.5 py-1 text-xs ${
-            tone === "mine" ? "border-emerald-300 bg-emerald-50 text-emerald-900" : "border-sky-200 bg-white text-sky-800"
-          }`}
-        >
-          {opt}
-        </button>
-      ))}
-    </div>
-  );
 }
