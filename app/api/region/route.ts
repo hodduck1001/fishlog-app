@@ -1,6 +1,10 @@
 // GET /api/region?lat=36.74&lng=126.29
-// 위도·경도를 카카오 "좌표 → 행정구역" API로 보내서 "충청남도 태안군" 같은 지역명으로 바꿔 줍니다.
+// 위도·경도를 카카오 "좌표 → 행정구역" API로 보내서 시·도 / 시·군·구로 바꿔 줍니다.
+// 응답: { province: "충청남도", city: "태안군", region: "충청남도 태안군" }
+//  - 이름은 data/regions.json(기록 화면 드롭다운)에 있는 이름으로 맞춤 ("포항시 남구" → "포항시")
 // 카카오 REST API 키(KAKAO_REST_API_KEY)는 서버에서만 쓰고 브라우저로 보내지 않습니다.
+
+import { cityFromKakao, normalizeProvince } from "@/lib/regions";
 
 const KAKAO_URL = "https://dapi.kakao.com/v2/local/geo/coord2regioncode.json";
 
@@ -49,10 +53,10 @@ export async function GET(request: Request) {
   const data: { documents?: KakaoRegionDoc[] } = await res.json();
   const doc = data.documents?.find((d) => d.region_type === "H") ?? data.documents?.[0];
 
-  // 바다 한가운데 좌표 등은 결과가 비어 있을 수 있음 → region: null
-  const region = doc
-    ? [doc.region_1depth_name, doc.region_2depth_name].filter(Boolean).join(" ")
-    : null;
+  // 바다 한가운데 좌표 등은 결과가 비어 있을 수 있음 → 모두 null
+  const province = doc ? normalizeProvince(doc.region_1depth_name) : null;
+  const city = doc && province ? cityFromKakao(province, doc.region_2depth_name) : null;
+  const region = [province, city].filter(Boolean).join(" ");
 
-  return Response.json({ region: region || null });
+  return Response.json({ province, city, region: region || null });
 }

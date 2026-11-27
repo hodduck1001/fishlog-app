@@ -8,6 +8,7 @@ import { formatSize, type Catch } from "@/lib/catches";
 import { getSpeciesById } from "@/lib/species";
 import { getCatchSeasonWarning } from "@/lib/season";
 import { formatKstDate, formatKstTime } from "@/lib/date-utils";
+import { formatPlace } from "@/lib/regions";
 
 type Props = {
   item: Catch;
@@ -99,7 +100,7 @@ export default function CatchCard({ item, showDate, onDelete }: Props) {
           <p className="text-xs text-slate-500">
             {showDate && `${formatKstDate(caught)} `}
             {formatKstTime(caught)}
-            {item.region && ` · ${item.region}`}
+            {formatPlace(item) && ` · ${formatPlace(item)}`}
           </p>
           {(item.rig || item.bait) && (
             <p className="mt-1 truncate text-xs text-slate-700">

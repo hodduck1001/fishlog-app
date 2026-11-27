@@ -5,6 +5,7 @@
 //  - /log/new 기록 화면: "잡은 날짜" 기준 경고             → getCatchSeasonWarning
 //  - /log 일지 카드: 금어기 중 잡은 기록이면 ⚠️ 배지        → getCatchSeasonWarning
 //  - /spots 낚시지수 없는 어종 안내: 요청 기간이 제철인지·금어기인지 → getPeakSeasonFit, getClosedSeasonFit
+//  - /log/new 잡은 날짜 아래 상시 안내: 이 어종에 금어기가 있는지     → getClosedSeasonNotice
 
 import type { ClosedSeason, Species } from "@/lib/species";
 import { dateKeyToNoon, formatDateKeyShort, toKstMMDD } from "@/lib/date-utils";
@@ -175,4 +176,28 @@ export function getClosedSeasonFit(species: Species, dateKeys: string[]): Closed
     text: `요청 기간은 금어기가 아니에요${period ? ` (금어기: ${period})` : ""}`,
     note: closed.region_note,
   };
+}
+
+// ── 기록 화면(/log/new) "금어기 상시 안내": 날짜와 상관없이 이 어종에 금어기가 있는지 ──────────
+
+export type ClosedSeasonNotice = { text: string; note: string | null };
+
+/**
+ * 어종의 금어기 규칙을 날짜와 상관없이 한 줄로 (회색 안내용)
+ *  - 고정 기간       → "ⓘ 금어기(11/01~12/31)가 있는 어종이에요"
+ *  - variable=true   → "ⓘ 기본 금어기(05/16~06/30), 지역·고시에 따라 다를 수 있어요"
+ *  - 기간 없이 고시만 → "ⓘ 금어기가 해마다 고시로 정해지는 어종이에요"
+ *  - 금어기 없음      → "ⓘ 법정 금어기가 없는 어종이에요"
+ *  region_note(지역 예외 등)는 note로 따로 (작게 표시)
+ */
+export function getClosedSeasonNotice(species: Species): ClosedSeasonNotice {
+  const closed = species.closed_season;
+  if (!closed) return { text: "ⓘ 법정 금어기가 없는 어종이에요", note: null };
+  const status = getSeasonStatus(closed, "01-01"); // 기간 문구만 쓰므로 기준 날짜는 상관없음
+  const note = closed.region_note;
+  if (!status.periodShort) return { text: "ⓘ 금어기가 해마다 고시로 정해지는 어종이에요", note };
+  if (closed.variable) {
+    return { text: `ⓘ 기본 금어기(${status.periodShort}), 지역·고시에 따라 다를 수 있어요`, note };
+  }
+  return { text: `ⓘ 금어기(${status.periodShort})가 있는 어종이에요`, note };
 }

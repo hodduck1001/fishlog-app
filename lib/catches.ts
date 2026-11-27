@@ -14,7 +14,10 @@ export type Catch = {
   caught_at: string; // ISO 날짜 문자열
   lat: number | null;
   lng: number | null;
-  region: string | null;
+  region: string | null; // 예전 한 칸짜리 지역명 (호환용으로 계속 "시·도 시·군·구"를 저장)
+  province: string | null; // 시·도 (예: 충청남도) — supabase/add-region-parts.sql로 추가
+  city: string | null; // 시·군·구 (예: 태안군)
+  spot_name: string | null; // 포인트 (예: 비응항, 외연도 남쪽 여)
   length_cm: number | null;
   weight_g: number | null; // 무게(g). 길이·무게 모두 선택 입력
   rig: string | null;
@@ -37,10 +40,10 @@ function toFriendlyError(error: { code?: string; message: string }): Error {
       "catches 테이블이 아직 없어요. Supabase SQL Editor에서 supabase/schema.sql을 먼저 실행해 주세요.",
     );
   }
-  // PGRST204: 없는 컬럼에 저장하려 함 → weight_g 컬럼 추가 SQL을 아직 실행하지 않은 경우
+  // PGRST204: 없는 컬럼에 저장하려 함 → 컬럼 추가 SQL을 아직 실행하지 않은 경우
   if (error.code === "PGRST204") {
     return new Error(
-      "DB에 새 칸(무게 등)이 아직 없어요. supabase/add-weight.sql을 SQL Editor에서 실행해 주세요.",
+      "DB에 새 칸(무게·지역 등)이 아직 없어요. supabase/add-weight.sql, supabase/add-region-parts.sql을 SQL Editor에서 실행해 주세요.",
     );
   }
   // 42501: 테이블 권한(GRANT) 또는 정책(RLS)에 막힘
@@ -65,7 +68,20 @@ export async function fetchCatches(): Promise<Catch[]> {
   return (data as Catch[]).map(normalize);
 }
 
-/** numeric 컬럼이 혹시 문자열로 와도 숫자로 맞추고, 아직 없는 컬럼(weight_g)은 null로 */
+/** 내가 썼던 채비·미끼 (기록 화면의 "내가 쓴 것" 칩용 — 필요한 칸만) */
+export type GearRow = Pick<Catch, "species_id" | "rig" | "bait">;
+
+export async function fetchGearHistory(): Promise<GearRow[]> {
+  const { data, error } = await getSupabase()
+    .from(TABLE)
+    .select("species_id, rig, bait")
+    .order("caught_at", { ascending: false })
+    .limit(1000);
+  if (error) throw toFriendlyError(error);
+  return data as GearRow[];
+}
+
+/** numeric 컬럼이 혹시 문자열로 와도 숫자로 맞추고, 아직 없는 컬럼(weight_g, province 등)은 null로 */
 function toNumber(v: unknown): number | null {
   return v === null || v === undefined ? null : Number(v);
 }
@@ -75,12 +91,15 @@ function normalize(c: Catch): Catch {
     length_cm: toNumber(c.length_cm),
     weight_g: toNumber(c.weight_g),
     ai_confidence: toNumber(c.ai_confidence),
+    province: c.province ?? null,
+    city: c.city ?? null,
+    spot_name: c.spot_name ?? null,
   };
 }
 
-/** 무게 표시: 1000g 이상은 "1.0kg", 미만은 "350g" */
+/** 무게 표시: 1000g 이상은 "1.2kg"(소수 둘째 자리까지, 끝의 0은 생략), 미만은 "350g" */
 export function formatWeight(grams: number): string {
-  return grams >= 1000 ? `${(grams / 1000).toFixed(1)}kg` : `${Math.round(grams)}g`;
+  return grams >= 1000 ? `${Number((grams / 1000).toFixed(2))}kg` : `${Math.round(grams)}g`;
 }
 
 /** 카드에 보여줄 크기: "42cm", "1.0kg", 둘 다 있으면 "42cm · 1.0kg" */
