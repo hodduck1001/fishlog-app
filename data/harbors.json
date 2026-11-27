@@ -1,0 +1,28 @@
+{
+  "meta": {
+    "description": "피쉬로그 기능 2(포인트 추천)용 주요 선상낚시 출항지 목록",
+    "notes": [
+      "lat/lng는 카카오 키워드 검색으로 보정한 항구 좌표 (자동차 길찾기 도착지로도 사용, 2026-11-27 확인)",
+      "species는 해당 항구에서 흔히 출조하는 대상어 id (species.json의 id와 동일)",
+      "출조 가능 어종·시즌은 선단마다 다르므로 앱에서 '출조 전 선사에 확인' 안내 필요"
+    ],
+    "checked_at": "2026-11-27"
+  },
+  "harbors": [
+    { "id": "incheon-namhang", "name": "인천 남항(연안부두)", "region": "인천광역시 중구", "lat": 37.45028, "lng": 126.59769, "sea": "서해", "species": ["rockfish", "flatfish", "webfoot-octopus", "cuttlefish"] },
+    { "id": "taean-anheung", "name": "태안 안흥항", "region": "충청남도 태안군", "lat": 36.681, "lng": 126.15242, "sea": "서해", "species": ["rockfish", "flatfish", "red-seabream", "webfoot-octopus", "cuttlefish"] },
+    { "id": "boryeong-ocheon", "name": "보령 오천항", "region": "충청남도 보령시", "lat": 36.43927, "lng": 126.51963, "sea": "서해", "species": ["webfoot-octopus", "cuttlefish", "flatfish", "rockfish", "red-seabream", "seabass", "silver-croaker"] },
+    { "id": "gunsan-bieung", "name": "군산 비응항", "region": "전라북도 군산시", "lat": 35.93731, "lng": 126.53072, "sea": "서해", "species": ["common-octopus", "webfoot-octopus", "cuttlefish", "flatfish", "rockfish", "silver-croaker"] },
+    { "id": "mokpo-bukhang", "name": "목포 북항", "region": "전라남도 목포시", "lat": 34.80489, "lng": 126.36478, "sea": "서해", "species": ["hairtail", "webfoot-octopus", "common-octopus"] },
+    { "id": "goheung-nokdong", "name": "고흥 녹동항", "region": "전라남도 고흥군", "lat": 34.52306, "lng": 127.14365, "sea": "남해", "species": ["common-octopus", "hairtail", "red-seabream"] },
+    { "id": "yeosu-gukdong", "name": "여수 국동항", "region": "전라남도 여수시", "lat": 34.72531, "lng": 127.72183, "sea": "남해", "species": ["common-octopus", "cuttlefish", "hairtail", "red-seabream", "black-seabream"] },
+    { "id": "namhae-mijo", "name": "남해 미조항", "region": "경상남도 남해군", "lat": 34.70664, "lng": 128.04869, "sea": "남해", "species": ["common-octopus", "red-seabream", "black-seabream", "spanish-mackerel"] },
+    { "id": "tongyeong", "name": "통영항", "region": "경상남도 통영시", "lat": 34.83945, "lng": 128.42032, "sea": "남해", "species": ["hairtail", "common-octopus", "red-seabream", "black-rockfish"] },
+    { "id": "geoje-jisepo", "name": "거제 지세포항", "region": "경상남도 거제시", "lat": 34.8317, "lng": 128.70349, "sea": "남해", "species": ["yellowtail", "red-seabream", "hairtail", "spanish-mackerel"] },
+    { "id": "busan-daebyeon", "name": "부산 기장 대변항", "region": "부산광역시 기장군", "lat": 35.22053, "lng": 129.23087, "sea": "동해남부", "species": ["rockfish", "mackerel", "horse-mackerel", "red-seabream"] },
+    { "id": "pohang-guryongpo", "name": "포항 구룡포항", "region": "경상북도 포항시", "lat": 35.98931, "lng": 129.55575, "sea": "동해", "species": ["greenling", "rockfish", "mackerel", "yellowtail"] },
+    { "id": "gangneung-jumunjin", "name": "강릉 주문진항", "region": "강원특별자치도 강릉시", "lat": 37.88784, "lng": 128.83078, "sea": "동해", "species": ["greenling", "rockfish", "mackerel", "yellowtail"] },
+    { "id": "jeju-dodu", "name": "제주 도두항", "region": "제주특별자치도 제주시", "lat": 33.5074, "lng": 126.46655, "sea": "제주", "species": ["hairtail", "yellowtail", "red-seabream", "horse-mackerel"] },
+    { "id": "jeju-moseulpo", "name": "제주 모슬포항", "region": "제주특별자치도 서귀포시", "lat": 33.21655, "lng": 126.24966, "sea": "제주", "species": ["yellowtail", "hairtail", "red-seabream"] }
+  ]
+}

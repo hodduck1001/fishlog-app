@@ -12,6 +12,9 @@ export type Candidate = {
 export type IdentifyResult = {
   is_fish: boolean;
   candidates: Candidate[]; // 확신도 높은 순, 최대 3개
+  // 사진 속 같은 어종(1순위) 마릿수 추정 — 기록 화면의 "마릿수" 기본값 (물고기가 아니면 null)
+  count_estimate: number | null; // 1 이상 정수
+  count_confidence: number | null; // 0~1 (겹침·잘림·많음으로 세기 어려우면 낮음)
 };
 
 /** 실패 응답 */

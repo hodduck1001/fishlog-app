@@ -14,12 +14,26 @@ export default function Home() {
             금어기·금지체장까지 바로 확인하세요.
           </p>
         </div>
-        <Link
-          href="/identify"
-          className="flex h-14 w-full items-center justify-center rounded-xl bg-sky-600 text-lg font-bold text-white shadow active:bg-sky-700"
-        >
-          📷 어종 판별하기
-        </Link>
+        <div className="flex w-full flex-col gap-3">
+          <Link
+            href="/identify"
+            className="flex h-14 w-full items-center justify-center rounded-xl bg-sky-600 text-lg font-bold text-white shadow active:bg-sky-700"
+          >
+            📷 어종 판별하기
+          </Link>
+          <Link
+            href="/spots"
+            className="flex h-14 w-full items-center justify-center rounded-xl border-2 border-sky-600 bg-white text-lg font-bold text-sky-700 shadow active:bg-sky-50"
+          >
+            📍 포인트 추천
+          </Link>
+          <Link
+            href="/log"
+            className="flex h-14 w-full items-center justify-center rounded-xl border-2 border-sky-600 bg-white text-lg font-bold text-sky-700 shadow active:bg-sky-50"
+          >
+            📒 낚시 일지
+          </Link>
+        </div>
       </main>
     </div>
   );

@@ -3,6 +3,7 @@
 
 import { SPECIES_META, type Species } from "@/lib/species";
 import { getSeasonStatus } from "@/lib/season";
+import SpecialNoteBox from "@/components/special-note-box";
 
 type Props = {
   species: Species;
@@ -28,9 +29,12 @@ export default function SpeciesCard({ species, today }: Props) {
         </p>
       </header>
 
+      {/* ── 별도 법적 주의사항 (special_note가 있는 어종만) ── */}
+      <SpecialNoteBox note={species.special_note} />
+
       {/* ── 금어기 (코드로 계산) ── */}
       <div className="flex flex-col gap-2">
-        {season.isClosedToday && (
+        {season.inPeriod && (
           <div className="rounded-lg border border-red-300 bg-red-50 p-3 text-sm text-red-800">
             <p className="font-bold">🚫 지금은 금어기예요! 잡으면 안 돼요.</p>
             <p className="mt-1">금어기: {season.periodText}</p>
@@ -39,12 +43,12 @@ export default function SpeciesCard({ species, today }: Props) {
         {season.needsCheck && (
           <div className="rounded-lg border border-yellow-300 bg-yellow-50 p-3 text-sm text-yellow-900">
             <p className="font-bold">⚠️ 지역·고시에 따라 다름, 확인 필요</p>
-            {season.periodText && !season.isClosedToday && (
+            {season.periodText && !season.inPeriod && (
               <p className="mt-1">기본 금어기: {season.periodText}</p>
             )}
           </div>
         )}
-        {!season.isClosedToday && !season.needsCheck && !season.noRule && (
+        {!season.inPeriod && !season.needsCheck && !season.noRule && (
           <div className="rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-800">
             ✅ 오늘은 금어기가 아니에요 (금어기: {season.periodText})
           </div>
