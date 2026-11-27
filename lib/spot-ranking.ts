@@ -23,19 +23,9 @@ const POINTS_PER_GRADE = 20;
 const KM_PER_POINT = 4; // 1차: 직선 4km = 1점
 const MINUTES_PER_POINT = 3; // 2차: 3분 = 1점 (60분 = 20점 = 지수 한 단계)
 
-/** API 어종 이름이 이 어종인지 ("광어", "넙치", "넙치(광어)" 모두 넙치로 인정) */
-export function isSameSpecies(fishName: string, species: Species): boolean {
-  const names = new Set([species.name_ko, ...species.aliases].map((n) => n.replace(/\s/g, "")));
-  // 괄호·쉼표·공백 등으로 나눠서 한 조각이라도 이름과 같으면 같은 어종
-  return fishName
-    .split(/[^가-힣A-Za-z]+/)
-    .filter(Boolean)
-    .some((token) => names.has(token));
-}
-
 /**
  * 예보 한 줄이 찾는 대상인지 판단해서, 맞으면 그 어종(species.json)을 돌려주는 함수.
- * 한 어종 / 아무 어종 / 개별 예보가 없는 어종(기타어종 지수)에 따라 recommend API가 다르게 만듦.
+ * 한 어종 / 아무 어종에 따라 recommend API가 매칭표(lib/api-species-map.ts)로 만듦.
  */
 export type FishMatcher = (slot: IndexSlot) => Species | null;
 

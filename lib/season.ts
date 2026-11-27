@@ -1,12 +1,13 @@
 // 금어기 판정 로직. AI가 아니라 "코드"가 날짜와 species.json의 closed_season을 비교해서 계산합니다.
 // (법적인 정보는 AI가 지어내면 안 되기 때문)
-// 이 파일 하나를 세 곳이 같이 씁니다.
+// 이 파일 하나를 여러 곳이 같이 씁니다.
 //  - /identify 어종 카드: "오늘" 기준 금어기 표시          → getSeasonStatus
 //  - /log/new 기록 화면: "잡은 날짜" 기준 경고             → getCatchSeasonWarning
 //  - /log 일지 카드: 금어기 중 잡은 기록이면 ⚠️ 배지        → getCatchSeasonWarning
+//  - /spots 낚시지수 없는 어종 안내: 요청 기간이 제철인지·금어기인지 → getPeakSeasonFit, getClosedSeasonFit
 
 import type { ClosedSeason, Species } from "@/lib/species";
-import { toKstMMDD } from "@/lib/date-utils";
+import { dateKeyToNoon, formatDateKeyShort, toKstMMDD } from "@/lib/date-utils";
 
 export type SeasonStatus = {
   /** 기준 날짜가 금어기 기간(start~end) 안에 있으면 true */
@@ -125,5 +126,53 @@ export function getCatchSeasonWarning(
     message: `이 날짜는 ${species.name_ko} 금어기(${status.periodShort})예요. 포획 금지 기간입니다`,
     regionNote: status.regionNote,
     inPeriod: true,
+  };
+}
+
+// ── 포인트 추천(낚시지수가 없는 어종)용: 요청 기간이 제철인지 · 금어기인지 ──────────
+
+export type PeakSeasonFit = { status: "in" | "partial" | "out"; text: string };
+
+/** 요청 날짜들("YYYY-MM-DD")의 달이 제철 달(species.season_months)과 맞는지 */
+export function getPeakSeasonFit(species: Species, dateKeys: string[]): PeakSeasonFit {
+  const months = [...new Set(dateKeys.map((d) => Number(d.slice(5, 7))))];
+  const inMonths = months.filter((m) => species.season_months.includes(m));
+  const outMonths = months.filter((m) => !species.season_months.includes(m));
+  const label = (ms: number[]) => ms.map((m) => `${m}월`).join("·");
+  if (outMonths.length === 0) return { status: "in", text: `${label(inMonths)}은 제철이에요` };
+  if (inMonths.length === 0) {
+    return { status: "out", text: `${label(outMonths)}은 제철이 아니에요. 출조 배가 적거나 조과가 낮을 수 있어요` };
+  }
+  return { status: "partial", text: `${label(inMonths)}은 제철, ${label(outMonths)}은 제철이 아니에요` };
+}
+
+export type ClosedSeasonFit = {
+  level: "none" | "open" | "yellow" | "red";
+  text: string;
+  note: string | null; // 지역 예외 등 참고 문구
+};
+
+/** 요청 날짜들의 금어기 상태 한 줄 요약 (빨강 = 일부 날짜가 금어기, 노랑 = 고시 확인 필요) */
+export function getClosedSeasonFit(species: Species, dateKeys: string[]): ClosedSeasonFit {
+  const closed = species.closed_season;
+  if (!closed) return { level: "none", text: "법정 금어기가 없는 어종이에요", note: null };
+
+  const warnings = dateKeys.map((d) => ({ d, w: getCatchSeasonWarning(species, dateKeyToNoon(d)) }));
+  const red = warnings.filter((x) => x.w?.level === "red");
+  if (red.length > 0) {
+    return {
+      level: "red",
+      text: `${red.map((x) => formatDateKeyShort(x.d)).join(", ")}은 금어기라 포획 금지예요`,
+      note: red[0].w?.regionNote ?? null,
+    };
+  }
+  const yellow = warnings.find((x) => x.w?.level === "yellow")?.w;
+  if (yellow) return { level: "yellow", text: yellow.message, note: yellow.regionNote };
+
+  const period = getSeasonStatus(closed, toKstMMDD(dateKeyToNoon(dateKeys[0]))).periodText;
+  return {
+    level: "open",
+    text: `요청 기간은 금어기가 아니에요${period ? ` (금어기: ${period})` : ""}`,
+    note: closed.region_note,
   };
 }

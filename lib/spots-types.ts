@@ -1,6 +1,7 @@
 // 포인트 추천(/spots) 화면과 서버 API가 주고받는 데이터 모양.
 
-import type { SeasonWarning } from "@/lib/season";
+import type { ClosedSeasonFit, PeakSeasonFit, SeasonWarning } from "@/lib/season";
+import type { MulddaeStyle, TidePhase } from "@/lib/mulddae";
 
 export type FishingMethod = "갯바위" | "선상";
 export type MethodPreference = FishingMethod | "상관없음";
@@ -76,6 +77,25 @@ export type DriveInfo =
   | { status: "origin_no_road" }
   | { status: "failed" };
 
+/** 물살 세기: 그날 조차(최고 만조 − 최저 간조)가 같은 예보지점의 7일 조차 중 어디쯤인지 (상대 비교) */
+export type TideStrength = "강함" | "보통" | "약함";
+
+/** 하루 조석 정보 (국립해양조사원 조석예보 + 음력 물때) */
+export type TideDayInfo = {
+  stationName: string; // 가장 가까운 조석 예보지점 이름
+  stationKm: number; // 포인트·출항지에서 예보지점까지 직선거리
+  date: string; // "YYYY-MM-DD"
+  highs: { time: string; cm: number }[]; // 만조(고조) 시각 "HH:MM"과 조위(cm)
+  lows: { time: string; cm: number }[]; // 간조(저조)
+  rangeCm: number; // 그날 조차
+  strength: TideStrength;
+  smallRange: boolean; // 조차가 원래 작은 바다(동해 등)라 물살 영향이 작음
+  mulddae: string; // "7물", "조금", "무시"
+  mulddaeStyle: MulddaeStyle; // 서해(7물때식) / 남해(8물때식)
+  lunarDate: string; // "10.19"
+  phase: TidePhase;
+};
+
 /** 추천 포인트 1곳 (카드 1장) */
 export type RecommendedSpot = {
   rank: number;
@@ -88,8 +108,8 @@ export type RecommendedSpot = {
   targetFish: string; // 대상 어종 (아무 어종 추천일 때 포인트마다 다름)
   grade: string; // "매우좋음" ~ "매우나쁨"
   gradeLevel: GradeLevel;
-  gradeBasis: string | null; // 개별 예보가 없어 다른 지수를 썼으면 그 이름 (예: "기타어종")
-  tide: string | null; // 물때
+  tide: string | null; // 물때 (바다낚시지수 API: 대조기/중조기/소조기)
+  tideDay: TideDayInfo | null; // 그날 만조·간조 시각, 음력 물때, 물살 (조석예보 API)
   waveHeight: string | null; // "0.5~1.0m"
   waterTemp: string | null; // "15.2~16.0℃"
   distanceKm: number | null; // 기준 위치에서 직선거리
@@ -119,6 +139,25 @@ export type AltFish = {
   travelEstimated: boolean;
 };
 
+/** 낚시지수가 없는 어종: 그 어종을 출조하는 출항지 1곳 + 추천 날짜 (data/harbors.json + 조석예보) */
+export type RecommendedHarbor = {
+  rank: number;
+  name: string;
+  region: string; // "충청남도 보령시"
+  sea: string; // "서해"
+  lat: number;
+  lng: number;
+  distanceKm: number | null; // 기준 위치에서 직선거리
+  drive: DriveInfo | null; // 이동 정보 (기준 위치가 없으면 null)
+  overLimit: string | null; // 이동 조건을 넘는 곳이면 그 설명
+  date: string; // 추천 날짜 "YYYY-MM-DD" (물때 점수가 가장 높은 날)
+  tideDay: TideDayInfo | null; // 그날 조석 (불러오지 못하면 null)
+  tideScore: number | null; // 물때 점수 50~100 (lib/tide-score.ts)
+  tideReason: string; // 점수 이유 (코드가 만든 한 줄)
+  reason: string; // 추천 이유 (AI, 실패하면 코드가 만든 기본 문구)
+  strategy: string; // 상황별 공략법 (AI, 실패하면 rig.tip + 만조·간조 시각으로 만든 기본 문구)
+};
+
 /** POST /api/spots/recommend 응답 */
 export type RecommendResponse =
   | {
@@ -141,6 +180,18 @@ export type RecommendResponse =
       retryLimits: { maxTravelMinutes: number | null; maxDistanceKm: number | null } | null; // "조건 늘려서 다시 찾기" 값
       notices: string[];
       aiFailed: boolean;
+    }
+  | {
+      // 바다 어종인데 낚시지수가 없음 → 억지로 포인트를 고르지 않고 출항지·시즌 정보로 안내
+      status: "harbors";
+      speciesName: string;
+      seasonText: string; // species.json의 season 문장 그대로
+      seasonFit: PeakSeasonFit; // 요청 기간이 제철인지
+      closedFit: ClosedSeasonFit; // 요청 기간이 금어기인지
+      rig: { method: string; bait: string }; // species.json 기본 채비·미끼
+      harbors: RecommendedHarbor[];
+      notices: string[];
+      aiFailed: boolean; // AI 설명 실패 → 기본 문구로 대신 표시
     }
   | { status: "closed"; speciesName: string; warning: SeasonWarning } // 금어기 → 추천 대신 경고
   | { status: "nodata"; message: string }

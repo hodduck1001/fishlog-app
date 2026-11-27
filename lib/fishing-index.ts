@@ -4,7 +4,7 @@
 //  - 전국 49개 포인트를 "포인트 × 날짜 × 시간대 × 어종" 한 줄씩 돌려줌 (약 1,600줄 → 300줄씩 6페이지)
 //  - reqDate를 빼면 오늘부터 예보 전체(약 6일)를 한 번에 줌 → 날짜는 받은 뒤 코드에서 고름
 //  - 시간대(predcNoonSeCd): 앞의 이틀은 "오전"/"오후", 그 뒤는 "일"(하루 전체)
-//  - 예보 어종: 감성돔·참돔·돌돔·농어·우럭·볼락·벵에돔·열기 (+ "기타어종", "-")
+//  - 예보 어종: 감성돔·참돔·돌돔·농어·우럭·볼락·벵에돔·열기 (+ "기타어종", "-") → 앱 어종과의 매칭표: lib/api-species-map.ts
 //  - 확인 당시 gubun=갯바위와 gubun=선상 응답이 완전히 같았음
 //  - 여러 페이지를 동시에 요청하면 시간 초과가 잦음 → 한 페이지씩 차례로, 실패하면 잠시 뒤 재시도
 //  - 결과는 1시간 동안 서버에 저장(캐시)해서 재사용
@@ -165,13 +165,6 @@ export async function getFishingIndex(method: FishingMethod): Promise<IndexSlot[
     if (items.length === 0 || received >= totalCount) break;
   }
   return slots;
-}
-
-/** 데이터에 실제로 예보된 어종 이름 목록 ("기타어종", "-" 제외) — 없는 어종을 물었을 때 안내용 */
-export function listForecastFish(slots: IndexSlot[]): string[] {
-  return [...new Set(slots.map((s) => s.fishName))].filter(
-    (name) => name && name !== "-" && name !== "기타어종",
-  );
 }
 
 /** 화면 표시용 시간대: "일" → "종일" */

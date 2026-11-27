@@ -1,10 +1,13 @@
 "use client";
-// 카카오맵: 내 위치(파란 점) + 추천 포인트 3곳(번호 마커)을 표시.
+// 카카오맵: 내 위치(빨간 마커) + 추천 포인트(또는 출항지)를 번호 마커로 표시.
 // 카카오 지도 JavaScript SDK는 브라우저에서 <script>로 불러옵니다.
 // NEXT_PUBLIC_KAKAO_JS_KEY는 공개용 키이고, 카카오가 "등록된 사이트 도메인"에서만 동작하게 막아 줍니다.
 
 import { useEffect, useRef, useState } from "react";
 import type { RecommendedSpot, UserLocation } from "@/lib/spots-types";
+
+/** 지도에 올릴 장소 (추천 포인트, 또는 출항지를 이 모양으로 바꿔서) */
+export type MapPlace = Pick<RecommendedSpot, "rank" | "lat" | "lng" | "pointName">;
 
 // ── 카카오 SDK에서 쓰는 부분만 타입으로 정의 ──
 type KLatLng = object;
@@ -67,9 +70,11 @@ function makeMarker(text: string, color: string, title: string): HTMLElement {
 export default function KakaoMap({
   me,
   spots,
+  label = "추천 포인트",
 }: {
   me: UserLocation | null;
-  spots: RecommendedSpot[];
+  spots: MapPlace[];
+  label?: string; // 범례에 쓰는 이름
 }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [error, setError] = useState<string | null>(null);
@@ -142,7 +147,7 @@ export default function KakaoMap({
       <div ref={containerRef} className="h-72 w-full bg-slate-100" />
       <p className="bg-white px-3 py-1.5 text-xs text-slate-500">
         <span className="font-semibold text-rose-600">●</span> {me?.label ?? "내 위치"} ·{" "}
-        <span className="font-semibold text-sky-600">①②③</span> 추천 포인트
+        <span className="font-semibold text-sky-600">①②③</span> {label}
       </p>
     </div>
   );

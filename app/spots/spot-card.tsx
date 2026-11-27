@@ -1,9 +1,11 @@
-// 추천 포인트 카드 1장: 포인트명, 날짜·시간대, 낚시지수(5단계 색상), 물때·파고·수온,
+// 추천 포인트 카드 1장: 포인트명, 날짜·시간대, 낚시지수(5단계 색상), 물때(ⓘ 설명 팝업)·파고·수온, 조석(만조·간조·물살),
 // 이동(직선거리·차 이동거리·걸리는 시간, 섬이면 차 + 배 2단계 + 카카오맵 길찾기 링크), 출항지, AI 공략법
 
 import type { DriveInfo, GradeLevel, RecommendedSpot, UserLocation } from "@/lib/spots-types";
 import { formatDateKeyShort } from "@/lib/date-utils";
 import { SHIP_KMH, formatDuration, getTravel } from "@/lib/travel";
+import TideInfo from "./tide-info";
+import TideBox from "./tide-box";
 
 /** 낚시지수 5단계 색상 */
 const GRADE_STYLE: Record<GradeLevel, string> = {
@@ -54,11 +56,6 @@ export default function SpotCard({
         </div>
         <GradeBadge grade={spot.grade} level={spot.gradeLevel} />
       </header>
-      {spot.gradeBasis && (
-        <p className="-mt-1 text-xs text-slate-500">
-          ※ {spot.targetFish} 개별 예보가 없어 &apos;{spot.gradeBasis}&apos; 지수를 보여 드려요.
-        </p>
-      )}
 
       {/* 섬 포인트 배지 */}
       {spot.drive?.status === "island" && (
@@ -69,7 +66,7 @@ export default function SpotCard({
 
       {/* 데이터 (바다낚시지수 원본 값) */}
       <dl className="grid grid-cols-2 gap-x-3 gap-y-1.5 rounded-lg bg-sky-50 p-3 text-sm">
-        <Item label="🌊 물때" value={spot.tide} />
+        <TideInfo tide={spot.tide} />
         <Item label="〰️ 파고" value={spot.waveHeight} />
         <Item label="🌡️ 수온" value={spot.waterTemp} />
         {spot.harbor && (
@@ -87,25 +84,37 @@ export default function SpotCard({
         )}
       </dl>
 
+      {/* 조석: 만조·간조 시각, 음력 물때, 물살 (조석예보 API, 못 불러오면 생략) */}
+      {spot.tideDay && <TideBox tideDay={spot.tideDay} />}
+
       {/* 이동: 직선거리 · 차 이동거리 · 걸리는 시간 (기준 위치가 있을 때만) */}
       {(spot.distanceKm !== null || spot.drive) && (
-        <TravelBox spot={spot} origin={origin} />
+        <TravelBox distanceKm={spot.distanceKm} drive={spot.drive} placeName={spot.pointName} origin={origin} />
       )}
 
       {/* AI 설명 */}
-      {spot.reason && (
+      <ExplainSections reason={spot.reason} strategy={spot.strategy} />
+    </article>
+  );
+}
+
+/** 💡 추천 이유 / 🎣 상황별 공략법 (포인트 카드·출항지 카드 공용) */
+export function ExplainSections({ reason, strategy }: { reason: string; strategy: string }) {
+  return (
+    <>
+      {reason && (
         <div className="text-sm leading-relaxed">
           <p className="font-semibold text-slate-800">💡 추천 이유</p>
-          <p className="mt-0.5 text-slate-700">{spot.reason}</p>
+          <p className="mt-0.5 text-slate-700">{reason}</p>
         </div>
       )}
-      {spot.strategy && (
+      {strategy && (
         <div className="text-sm leading-relaxed">
           <p className="font-semibold text-slate-800">🎣 상황별 공략법</p>
-          <p className="mt-0.5 text-slate-700">{spot.strategy}</p>
+          <p className="mt-0.5 text-slate-700">{strategy}</p>
         </div>
       )}
-    </article>
+    </>
   );
 }
 
@@ -126,10 +135,20 @@ function kakaoRouteUrl(origin: UserLocation, drive: CarDrive): string {
   return `https://map.kakao.com/link/from/${from},${origin.lat},${origin.lng}/to/${to},${drive.destLat},${drive.destLng}`;
 }
 
-function TravelBox({ spot, origin }: { spot: RecommendedSpot; origin: UserLocation | null }) {
-  const drive = spot.drive;
+/** 이동 상자 (추천 포인트 카드·출항지 카드 공용) */
+export function TravelBox({
+  distanceKm,
+  drive,
+  placeName,
+  origin,
+}: {
+  distanceKm: number | null; // 기준 위치에서 직선거리
+  drive: DriveInfo | null;
+  placeName: string; // 목적지 이름 (섬이면 "배: 항구 → 여기")
+  origin: UserLocation | null;
+}) {
   const car = drive?.status === "ok" || drive?.status === "island" ? drive : null;
-  const travel = getTravel(spot.distanceKm, drive);
+  const travel = getTravel(distanceKm, drive);
   const originName = origin ? (origin.source === "gps" ? "내 위치" : origin.label) : "출발지";
 
   return (
@@ -139,7 +158,7 @@ function TravelBox({ spot, origin }: { spot: RecommendedSpot; origin: UserLocati
         {origin && <span className="font-normal text-slate-500"> · {originName} 출발</span>}
       </p>
       <dl className="mt-2 grid grid-cols-3 gap-2 text-center">
-        <Stat label="직선거리" value={spot.distanceKm !== null ? `${spot.distanceKm}km` : "-"} />
+        <Stat label="직선거리" value={distanceKm !== null ? `${distanceKm}km` : "-"} />
         <Stat label="차 이동거리" value={car ? `${car.distanceKm}km` : "-"} />
         <Stat
           label={drive?.status === "island" ? "걸리는 시간(차+배)" : "걸리는 시간"}
@@ -155,7 +174,7 @@ function TravelBox({ spot, origin }: { spot: RecommendedSpot; origin: UserLocati
             <b>① 차</b> {originName} → {drive.destName}: {formatDuration(drive.durationMin)} ({drive.distanceKm}km)
           </li>
           <li>
-            <b>② 배</b> {drive.destName} → {spot.pointName}: 약 {formatDuration(drive.ship.estMinutes)}
+            <b>② 배</b> {drive.destName} → {placeName}: 약 {formatDuration(drive.ship.estMinutes)}
             <span className="text-indigo-700"> (추정: 해상 직선 {drive.ship.seaKm}km ÷ {SHIP_KMH}km/h)</span>
           </li>
           <li className="font-semibold">배편 시간은 선사·여객선 시간표를 꼭 확인하세요. 기다리는 시간은 빠져 있어요.</li>

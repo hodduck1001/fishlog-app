@@ -20,11 +20,12 @@ import { formatDateKeyShort } from "@/lib/date-utils";
 import { formatDuration, formatLimit } from "@/lib/travel";
 import AiBadge from "@/components/ai-badge";
 import SeasonWarningBox from "@/components/season-warning-box";
+import { INDEX_FISH_NAMES } from "@/lib/api-species-map";
 import SpotCard, { GradeBadge } from "./spot-card";
+import HarborsView from "./harbors-view";
 import KakaoMap from "./kakao-map";
 
-// 예시 질문: 바다낚시지수에 실제로 예보가 있는 어종으로 구성
-// (2026-11-27 확인 — 광어·갑오징어·갈치는 예보 대상이 아님)
+// 예시 질문: 바다낚시지수에 실제로 예보가 있는 어종으로 구성 (매칭표: lib/api-species-map.ts)
 const EXAMPLES = ["우럭 이번 주 가까운 곳", "주말 감성돔 갯바위", "참돔 내일 선상"];
 
 type Phase = "idle" | "parsing" | "locating" | "need-location" | "recommending";
@@ -298,6 +299,10 @@ export default function SpotsClient() {
             보내기
           </button>
         </form>
+        <p className="text-xs text-slate-500">
+          📊 낚시지수 지원 어종: {INDEX_FISH_NAMES.join(", ")}
+          <span className="block">그 밖의 바다 어종은 시즌·물때로 출항지와 날짜를 추천해요.</span>
+        </p>
       </div>
 
       {/* ── 결과 ── */}
@@ -318,9 +323,13 @@ export default function SpotsClient() {
         />
       )}
 
-      <p className="text-center text-xs text-slate-500">
-        데이터 출처: 국립해양조사원 바다낚시지수 (공공데이터포털) · 길찾기: 카카오모빌리티
-      </p>
+      <div className="flex flex-col gap-1 text-center text-xs text-slate-500">
+        <p>출항지·어종 정보는 참고용이며 실제 출조 어종은 선사에 확인하세요</p>
+        <p>
+          데이터 출처: 국립해양조사원 바다낚시지수 (공공데이터포털) · 조석: 국립해양조사원 조석예보(공공데이터포털) ·
+          길찾기: 카카오모빌리티
+        </p>
+      </div>
     </div>
   );
 }
@@ -348,6 +357,9 @@ function ResultView({
         onOtherFish={onOtherFish}
       />
     );
+  }
+  if (result.status === "harbors") {
+    return <HarborsView result={result} location={location} />;
   }
   if (result.status === "closed") {
     return (

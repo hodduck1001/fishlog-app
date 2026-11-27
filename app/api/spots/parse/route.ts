@@ -5,11 +5,14 @@
 //  - 도구를 호출하지 않고 글로 답하면 → 모호해서 되묻는 메시지
 // 어종·날짜는 JSON 스키마의 enum(허용 목록)으로 묶어서 목록 밖의 값이 나올 수 없게 함.
 // 이동 조건("한 시간 이내", "30km 안쪽")은 숫자(분, km)로 바꾸고, 없으면 null.
+// 민물 어종이면 위치를 묻기 전에 "바다낚시만 지원해요"로 바로 안내.
 
 import Anthropic from "@anthropic-ai/sdk";
 import { SPECIES, getSpeciesById } from "@/lib/species";
 import { formatDateKeyShort, getKstDateKeys } from "@/lib/date-utils";
 import { summarizeRequest } from "@/lib/spots-summary";
+import { isFreshwater } from "@/lib/api-species-map";
+import { withTopic } from "@/lib/korean";
 import {
   ANY_SPECIES,
   type ChatTurn,
@@ -170,6 +173,13 @@ export async function POST(request: Request) {
     const species = anySpecies ? null : getSpeciesById(String(input.species_id));
     if (!anySpecies && !species) {
       return reply({ type: "clarify", message: "어떤 어종을 노리시는지 다시 알려 주세요." });
+    }
+    // 민물 어종(큰입배스 등): 위치를 묻기 전에 바로 안내 (바다낚시지수·출항지는 바다 전용)
+    if (species && isFreshwater(species)) {
+      return reply({
+        type: "clarify",
+        message: `포인트 추천은 바다낚시만 지원해요. ${withTopic(species.name_ko)} 민물 어종이라 저수지·강 포인트는 추천하지 못해요. 감성돔·우럭 같은 바다 어종으로 물어봐 주세요.`,
+      });
     }
     const dates = (Array.isArray(input.dates) ? input.dates : [])
       .map(String)

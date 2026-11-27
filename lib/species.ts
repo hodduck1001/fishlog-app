@@ -28,6 +28,8 @@ export type Species = {
   id_features: string; // AI에게 알려줄 구별 특징
   eco: string;
   season: string;
+  /** 제철 달 (1~12). season 문장의 달을 코드가 판정할 수 있게 옮긴 값 (포인트 추천의 "지금 제철인지") */
+  season_months: number[];
   habitat: string;
   closed_season: ClosedSeason | null;
   min_size: MinSize | null;
