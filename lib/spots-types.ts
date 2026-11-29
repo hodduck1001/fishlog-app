@@ -2,9 +2,10 @@
 
 import type { ClosedSeasonFit, PeakSeasonFit, SeasonWarning } from "@/lib/season";
 import type { MulddaeStyle, TidePhase } from "@/lib/mulddae";
+import type { FishingTypePref, TechniquePref } from "@/lib/fishing-style";
 
+/** 바다낚시지수 API의 구분값(gubun) = 추천 카드의 낚시 방식. 방파제 요청은 "갯바위"로 조회 */
 export type FishingMethod = "갯바위" | "선상";
-export type MethodPreference = FishingMethod | "상관없음";
 export type TimePreference = "any" | "morning" | "afternoon" | "night";
 /** nearby: 내 주변 / named_place: 특정 지명 근처(또는 그곳에서 출발) / anywhere: 위치 상관없음 */
 export type LocationIntent = "nearby" | "named_place" | "anywhere";
@@ -16,7 +17,8 @@ export const ANY_SPECIES = "any";
 export type SpotRequest = {
   speciesId: string; // species.json의 id, 또는 ANY_SPECIES("any")
   dates: string[]; // "YYYY-MM-DD" (오늘~6일 뒤 중)
-  method: MethodPreference;
+  fishingType: FishingTypePref; // 낚시 방식: 갯바위 / 방파제 / 선상 / 상관없음 (추출 스키마의 fishing_type)
+  technique: TechniquePref; // 낚시법: 루어 / 찌 / 원투 / 상관없음 (추출 스키마의 method)
   timeOfDay: TimePreference;
   locationIntent: LocationIntent;
   placeName: string; // named_place일 때 지명 (예: "태안")
@@ -108,7 +110,7 @@ export type RecommendedSpot = {
   targetFish: string; // 대상 어종 (아무 어종 추천일 때 포인트마다 다름)
   grade: string; // "매우좋음" ~ "매우나쁨"
   gradeLevel: GradeLevel;
-  tide: string | null; // 물때 (바다낚시지수 API: 대조기/중조기/소조기)
+  tide: string | null; // 물때 (바다낚시지수 API 값 대조기/중조기/소조기 — 화면에는 lib/tide.ts tideLabel로 "사리(대조기)" 등)
   tideDay: TideDayInfo | null; // 그날 만조·간조 시각, 음력 물때, 물살 (조석예보 API)
   waveHeight: string | null; // "0.5~1.0m"
   waterTemp: string | null; // "15.2~16.0℃"
@@ -139,12 +141,16 @@ export type AltFish = {
   travelEstimated: boolean;
 };
 
-/** 낚시지수가 없는 어종: 그 어종을 출조하는 출항지 1곳 + 추천 날짜 (data/harbors.json + 조석예보) */
+/**
+ * 낚시지수가 없는 어종: 추천 장소 1곳 + 추천 날짜 (조석예보 물때 점수)
+ *  - 선상: 그 어종을 출조하는 출항지 (data/harbors.json)
+ *  - 갯바위·방파제: 바다낚시지수 "갯바위" 예보 지점 위치를 연안 후보로 (그 어종 조과가 확인된 곳은 아님)
+ */
 export type RecommendedHarbor = {
   rank: number;
   name: string;
-  region: string; // "충청남도 보령시"
-  sea: string; // "서해"
+  region: string; // "충청남도 보령시" (연안 후보는 빈 글자)
+  sea: string; // "서해" (연안 후보는 빈 글자)
   lat: number;
   lng: number;
   distanceKm: number | null; // 기준 위치에서 직선거리
@@ -182,13 +188,15 @@ export type RecommendResponse =
       aiFailed: boolean;
     }
   | {
-      // 바다 어종인데 낚시지수가 없음 → 억지로 포인트를 고르지 않고 출항지·시즌 정보로 안내
+      // 바다 어종인데 낚시지수가 없음 → 억지로 포인트를 고르지 않고 출항지(선상) 또는 연안 후보(갯바위·방파제)로 안내
       status: "harbors";
+      placeKind: "harbor" | "shore"; // harbor: 선상 출항지 / shore: 바다낚시지수 갯바위 지점 위치를 쓴 연안 후보
       speciesName: string;
       seasonText: string; // species.json의 season 문장 그대로
       seasonFit: PeakSeasonFit; // 요청 기간이 제철인지
       closedFit: ClosedSeasonFit; // 요청 기간이 금어기인지
-      rig: { method: string; bait: string }; // species.json 기본 채비·미끼
+      styleLabel: string; // 채비를 고른 기준 ("선상", "갯바위 루어")
+      rig: { method: string; bait: string; rod: string }; // species.json 채비·미끼·낚시대 중 요청 방식에 맞는 것만
       harbors: RecommendedHarbor[];
       notices: string[];
       aiFailed: boolean; // AI 설명 실패 → 기본 문구로 대신 표시

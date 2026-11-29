@@ -1,6 +1,8 @@
 "use client";
 // 포인트 추천 화면 본체 (브라우저에서 실행)
-// 흐름: ① 질문 → /api/spots/parse (AI가 어종·날짜·방식·위치의도 추출, 모호하면 되물음)
+// 흐름: ① 질문 → /api/spots/parse (AI가 어종·날짜·낚시 방식·낚시법·위치의도 추출, 모호하면 되물음)
+//          대화 중 "방파제로 바꿔줘"처럼 조건을 고치면 이전 조건(previous)을 같이 보내서 바뀐 항목만 덮어씀
+//          [↺ 새로 묻기]를 누르면 대화와 이전 조건을 지우고 처음부터
 //       ② 위치 확인: "내 주변"이면 GPS(허락 필요) → 거부하면 지역 직접 입력 → /api/geocode
 //                   "태안 근처"처럼 지명을 말했으면 그 지명을 /api/geocode로 좌표 변환
 //       ③ /api/spots/recommend → 지도 + 추천 카드 3장
@@ -86,8 +88,23 @@ export default function SpotsClient() {
   const [result, setResult] = useState<RecommendResponse | null>(null);
   const [usedLocation, setUsedLocation] = useState<UserLocation | null>(null); // 이번 추천의 기준 위치
   const [lastRequest, setLastRequest] = useState<SpotRequest | null>(null); // 이번 추천의 요청 (다시 찾기용)
+  // 이 대화에서 마지막으로 정한 조건 (다음 질문에서 일부만 고치면 이 위에 덮어씀)
+  const [prevRequest, setPrevRequest] = useState<SpotRequest | null>(null);
 
   const busy = phase === "parsing" || phase === "locating" || phase === "recommending";
+
+  // 대화·조건을 모두 지우고 처음부터
+  function resetChat() {
+    if (busy) return;
+    setTurns([]);
+    setPrevRequest(null);
+    setLastRequest(null);
+    setPending(null);
+    setResult(null);
+    setError(null);
+    setLocationMessage(null);
+    setPhase("idle");
+  }
 
   // ── ① 질문 보내기 ──
   async function ask(text: string) {
@@ -106,7 +123,8 @@ export default function SpotsClient() {
       const res = await fetch("/api/spots/parse", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ turns: nextTurns }),
+        // previous: 이 대화에서 이미 정한 조건 (고친 항목만 바뀌고 나머지는 유지)
+        body: JSON.stringify({ turns: nextTurns, previous: prevRequest }),
       });
       const data: ParseResponse = await res.json();
 
@@ -118,6 +136,7 @@ export default function SpotsClient() {
         return;
       }
       setTurns([...nextTurns, { role: "assistant", text: `이렇게 이해했어요: ${data.request.summary}` }]);
+      setPrevRequest(data.request);
       setPending(data.request);
       await locateAndRecommend(data.request);
     } catch (err) {
@@ -203,6 +222,7 @@ export default function SpotsClient() {
     if (!lastRequest || busy) return;
     const merged = { ...lastRequest, ...change };
     const next: SpotRequest = { ...merged, summary: summarizeRequest(merged, speciesName) };
+    setPrevRequest(next);
     setTurns((prev) => [
       ...prev,
       { role: "user", text: buttonText },
@@ -218,6 +238,14 @@ export default function SpotsClient() {
       {/* ── 대화 ── */}
       {turns.length > 0 && (
         <div className="flex flex-col gap-2">
+          <button
+            type="button"
+            onClick={resetChat}
+            disabled={busy}
+            className="self-end rounded-full border border-slate-300 bg-white px-3 py-1 text-xs text-slate-600 disabled:opacity-50"
+          >
+            ↺ 새로 묻기
+          </button>
           {turns.map((t, i) => (
             <p
               key={i}
@@ -301,7 +329,9 @@ export default function SpotsClient() {
         </form>
         <p className="text-xs text-slate-500">
           📊 낚시지수 지원 어종: {INDEX_FISH_NAMES.join(", ")}
-          <span className="block">그 밖의 바다 어종은 시즌·물때로 출항지와 날짜를 추천해요.</span>
+          <span className="block">
+            그 밖의 바다 어종은 시즌·물때로 출항지(선상) 또는 연안 후보(갯바위·방파제)와 날짜를 추천해요.
+          </span>
         </p>
       </div>
 

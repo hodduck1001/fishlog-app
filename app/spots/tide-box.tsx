@@ -7,11 +7,11 @@
 // 데이터: 국립해양조사원 조석예보(고,저조) (lib/tide-forecast.ts가 서버에서 붙여 줌)
 
 import type { TideDayInfo, TideStrength } from "@/lib/spots-types";
-import type { TideKind } from "@/lib/tide";
+import { mulddaeLabel, type TideKind } from "@/lib/tide";
 import { formatDateKeyShort, getKstDateKeys } from "@/lib/date-utils";
 import { InfoTip, TideHelpButton, TideHelpPopup, useTideHelp } from "./tide-info";
 
-/** 물살 → 팝업에서 강조할 칸 (강함 ≈ 사리, 약함 ≈ 조금) */
+/** 물살 → 팝업에서 강조할 칸 (강함 ≈ 사리(대조기), 약함 ≈ 조금(소조기), 보통 ≈ 중간 물때) */
 const STRENGTH_KIND: Record<TideStrength, TideKind> = { 강함: "대조기", 보통: "중조기", 약함: "소조기" };
 
 const STRENGTH_STYLE: Record<TideStrength, string> = {
@@ -72,7 +72,7 @@ export default function TideBox({ tideDay }: { tideDay: TideDayInfo }) {
         <dd className="text-slate-800">{times(t.lows)}</dd>
         <dt className="font-semibold text-slate-700">물때</dt>
         <dd className="text-slate-800">
-          {t.mulddae}
+          {mulddaeLabel(t.mulddae)}
           <span className="text-xs text-slate-500">
             {" "}
             (음력 {t.lunarDate} · {t.mulddaeStyle} 셈법)

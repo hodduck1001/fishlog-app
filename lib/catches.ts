@@ -2,6 +2,7 @@
 // 화면 코드는 Supabase 사용법을 몰라도 이 파일의 함수만 부르면 됩니다.
 
 import { getSupabase } from "@/lib/supabase";
+import { isFishingType, type FishingType } from "@/lib/fishing-style";
 
 const TABLE = "catches";
 const PHOTO_BUCKET = "catch-photos";
@@ -17,12 +18,17 @@ export type Catch = {
   region: string | null; // 예전 한 칸짜리 지역명 (호환용으로 계속 "시·도 시·군·구"를 저장)
   province: string | null; // 시·도 (예: 충청남도) — supabase/add-region-parts.sql로 추가
   city: string | null; // 시·군·구 (예: 태안군)
-  spot_name: string | null; // 포인트 (예: 비응항, 외연도 남쪽 여)
+  spot_name: string | null; // 포인트 (예: 비응항, 외연도 남쪽 여) — 갯바위·방파제(또는 방식 미입력) 기록
+  // ↓ 4칸은 supabase/add-fishing-details.sql로 추가 (기존 기록은 모두 null)
+  fishing_type: FishingType | null; // 낚시 방식: 선상 / 갯바위 / 방파제
+  boat_name: string | null; // 선사(배) 이름 — 선상 기록은 포인트 대신 이 칸
   length_cm: number | null; // 최대어 길이(cm)
+  size_finger: number | null; // 최대어 크기(지) — 갈치만. 몸통 폭을 손가락 개수로 잰 단위 (cm로 바꾸지 않음)
   count: number; // 마릿수 (1 이상, 기본 1) — supabase/add-count.sql로 추가. 모든 통계는 이 값의 합계로 계산
   weight_g: number | null; // 최대어 무게(g). 길이·무게 모두 선택 입력
   rig: string | null;
   bait: string | null;
+  rod: string | null; // 사용 낚시대
   memo: string | null;
   photo_url: string | null;
   ai_confidence: number | null;
@@ -44,7 +50,7 @@ function toFriendlyError(error: { code?: string; message: string }): Error {
   // PGRST204: 없는 컬럼에 저장하려 함 → 컬럼 추가 SQL을 아직 실행하지 않은 경우
   if (error.code === "PGRST204") {
     return new Error(
-      "DB에 새 칸(무게·지역·마릿수 등)이 아직 없어요. supabase/add-weight.sql, add-region-parts.sql, add-count.sql을 SQL Editor에서 실행해 주세요.",
+      "DB에 새 칸(무게·지역·마릿수·낚시 방식·낚시대 등)이 아직 없어요. supabase/add-weight.sql, add-region-parts.sql, add-count.sql, add-fishing-details.sql을 SQL Editor에서 실행해 주세요.",
     );
   }
   // 42501: 테이블 권한(GRANT) 또는 정책(RLS)에 막힘
@@ -69,13 +75,13 @@ export async function fetchCatches(): Promise<Catch[]> {
   return (data as Catch[]).map(normalize);
 }
 
-/** 내가 썼던 채비·미끼 (기록 화면의 "내가 쓴 것" 칩용 — 필요한 칸만) */
-export type GearRow = Pick<Catch, "species_id" | "rig" | "bait">;
+/** 내가 썼던 채비·미끼·낚시대·선사 이름 (기록 화면 콤보박스의 "내가 쓴 것"용 — 필요한 칸만) */
+export type GearRow = Pick<Catch, "species_id" | "city" | "rig" | "bait" | "rod" | "boat_name">;
 
 export async function fetchGearHistory(): Promise<GearRow[]> {
   const { data, error } = await getSupabase()
     .from(TABLE)
-    .select("species_id, rig, bait")
+    .select("species_id, city, rig, bait, rod, boat_name")
     .order("caught_at", { ascending: false })
     .limit(1000);
   if (error) throw toFriendlyError(error);
@@ -90,13 +96,22 @@ function normalize(c: Catch): Catch {
   return {
     ...c,
     length_cm: toNumber(c.length_cm),
+    size_finger: toNumber(c.size_finger),
     weight_g: toNumber(c.weight_g),
     count: Math.max(1, Math.round(Number(c.count ?? 1)) || 1), // 칸이 아직 없거나 이상한 값이면 1
     ai_confidence: toNumber(c.ai_confidence),
     province: c.province ?? null,
     city: c.city ?? null,
     spot_name: c.spot_name ?? null,
+    fishing_type: isFishingType(c.fishing_type) ? c.fishing_type : null,
+    boat_name: c.boat_name ?? null,
+    rod: c.rod ?? null,
   };
+}
+
+/** 크기(지) 표시: 4 → "4지", 2.5 → "2.5지" */
+export function formatFinger(finger: number): string {
+  return `${Number(finger.toFixed(1))}지`;
 }
 
 /** 무게 표시: 1000g 이상은 "1.2kg"(소수 둘째 자리까지, 끝의 0은 생략), 미만은 "350g" */
@@ -104,9 +119,10 @@ export function formatWeight(grams: number): string {
   return grams >= 1000 ? `${Number((grams / 1000).toFixed(2))}kg` : `${Math.round(grams)}g`;
 }
 
-/** 카드에 보여줄 크기(최대어): "42cm", "1.2kg", 둘 다 있으면 "42cm · 1.2kg" */
-export function formatSize(c: Pick<Catch, "length_cm" | "weight_g">): string {
+/** 카드에 보여줄 크기(최대어): "42cm", "1.2kg", 갈치 "4지", 여러 개면 "4지 · 350g" */
+export function formatSize(c: Pick<Catch, "length_cm" | "weight_g" | "size_finger">): string {
   return [
+    c.size_finger !== null ? formatFinger(c.size_finger) : null,
     c.length_cm !== null ? `${c.length_cm}cm` : null,
     c.weight_g !== null ? formatWeight(c.weight_g) : null,
   ]

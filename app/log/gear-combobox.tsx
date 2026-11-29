@@ -1,6 +1,6 @@
 "use client";
 
-// 채비·미끼 입력 콤보박스 (/log/new, 수정 화면)
+// 채비·미끼·낚시대·선사(배) 이름 입력 콤보박스 (/log/new, 수정 화면)
 //  - 입력칸을 누르면 아래로 목록이 펼쳐짐 (입력칸 위에 겹쳐 떠서 화면 전체가 길어지지 않음)
 //  - 구역 2개 (위에서부터): "추천"(species.json rig) / "내가 쓴 것"(내 기록 — 같은 어종 먼저, 많이 쓴 순)
 //    (2026-11-29 요청으로 추천을 위로. 같은 값이 둘 다 있으면 위쪽 "추천"에 "내가 씀" 표시를 달아 한 번만 보여 줌
@@ -19,11 +19,12 @@ type Props = {
   mine: string[]; // 내가 쓴 것 (순서대로)
   recommended: string[]; // 추천
   placeholder?: string;
+  emptyText?: string; // 목록이 비었을 때 안내 (선사 이름처럼 추천이 없는 칸용)
 };
 
 const normalize = (s: string) => s.replace(/\s/g, "").toLowerCase();
 
-export default function GearCombobox({ label, value, onChange, mine, recommended, placeholder }: Props) {
+export default function GearCombobox({ label, value, onChange, mine, recommended, placeholder, emptyText }: Props) {
   const [open, setOpen] = useState(false);
   // 목록을 거르는 글자: 목록을 열 때는 비워서 전체를 보여 주고, 글자를 치면 그 글자로 거름
   const [query, setQuery] = useState("");
@@ -189,7 +190,7 @@ export default function GearCombobox({ label, value, onChange, mine, recommended
             <p className="px-3 py-3 text-xs text-slate-500">
               {q
                 ? "목록에 없는 값이에요. 이대로 저장하면 다음부터 '내가 쓴 것'에 나와요."
-                : "어종을 고르면 추천이 나와요. 직접 입력해도 돼요."}
+                : (emptyText ?? "어종을 고르면 추천이 나와요. 직접 입력해도 돼요.")}
             </p>
           )}
         </div>

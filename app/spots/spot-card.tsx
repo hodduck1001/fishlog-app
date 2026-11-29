@@ -50,7 +50,8 @@ export default function SpotCard({
         <div className="min-w-0 flex-1">
           <h3 className="text-lg font-bold">{spot.pointName}</h3>
           <p className="text-sm text-slate-600">
-            {formatDateKeyShort(spot.date)} {spot.session} · {spot.method}
+            {/* 바다낚시지수 "갯바위" 구분은 갯바위·방파제(연안) 모두 해당 */}
+            {formatDateKeyShort(spot.date)} {spot.session} · {spot.method === "선상" ? "🚤 선상" : "🪨 갯바위·방파제"}
             {showFish && <> · 🎯 {spot.targetFish}</>}
           </p>
         </div>

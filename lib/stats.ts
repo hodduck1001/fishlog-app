@@ -5,12 +5,15 @@
 //  1. 연간 요약        computeYearSummary  (총 마릿수·어종 수·최다 어종·출조 일수·최대어)
 //  2. 이번 달 통계      computeStats        (AI 월간 리포트도 이 값을 그대로 씀)
 //  3. 월별 조과 추이    computeYearTrend    (고른 연도 1~12월)
-//  4. 포인트 랭킹      computeSpotRanking  (포인트, 없으면 시·군·구로 묶어 Top 5)
+//  4. 포인트 랭킹      computeSpotRanking  [포인트] 탭: 갯바위·방파제(방식 미입력 포함) 기록을 포인트로
+//                                          [선사] 탭: 선상 기록을 선사(배) 이름으로 (없으면 시·군·구로 묶어 Top 5)
 //
 // ⚠️ "마릿수"는 모두 기록 건수가 아니라 count(한 기록의 마릿수) 합계로 계산 — 갈치 15마리를 한 번에 기록해도 15마리
 //    (출조 일수·잡은 어종 수처럼 "몇 날·몇 종"을 세는 값과, 내가 쓴 채비 순위(사용 횟수)는 건수 그대로)
+// 최대어: 길이(cm)가 있는 기록 중 가장 긴 것 → 없으면 갈치 크기(지)가 가장 큰 것 → 없으면 가장 무거운 것
+//    (cm·지·g는 서로 바꿀 수 없어서 비교하지 않고 이 순서로 고름)
 
-import type { Catch } from "@/lib/catches";
+import { formatFinger, formatWeight, type Catch } from "@/lib/catches";
 import {
   formatKstDate,
   formatMonthKey,
@@ -27,10 +30,28 @@ export type LogStats = {
   totalAll: number;
   speciesThisMonth: CountItem[]; // 이번 달 어종별 마릿수 (많은 순)
   topSpeciesThisMonth: CountItem | null; // 이번 달 최다 포획 어종
-  longestThisMonth: { name: string; length_cm: number } | null; // 이번 달 최대어
-  topRigs: CountItem[]; // 전체 기록 기준 주요 성공 채비 Top 3
+  longestThisMonth: { name: string; length_cm: number } | null; // 이번 달 가장 긴 고기 (AI 월간 리포트용)
+  biggestThisMonth: Biggest | null; // 이번 달 최대어 화면 표시용 ("42cm" / "5지" / "1.2kg")
+  // 전체 기록 기준 주요 성공 채비 Top 3 — 화면 섹션은 2026-11-29 요청으로 뺐지만 AI 월간 리포트 입력으로는 계속 씀
+  topRigs: CountItem[];
   monthlyTrend: { month: string; label: string; count: number }[]; // 최근 6개월 조과
 };
+
+/** 최대어 표시 (화면용): 어종 이름 + "42cm" / "5지" / "1.2kg" */
+export type Biggest = { name: string; label: string };
+
+/** 최대어 고르기: 길이(cm) → 갈치 크기(지) → 무게 순서 (단위가 달라 서로 비교하지 않음) */
+function biggestOf(list: Catch[]): Biggest | null {
+  const top = (value: (c: Catch) => number | null) =>
+    list.filter((c) => value(c) !== null).sort((a, b) => value(b)! - value(a)!)[0];
+  const longest = top((c) => c.length_cm);
+  if (longest) return { name: longest.species_name, label: `${longest.length_cm}cm` };
+  const widest = top((c) => c.size_finger);
+  if (widest) return { name: widest.species_name, label: formatFinger(widest.size_finger!) };
+  const heaviest = top((c) => c.weight_g);
+  if (heaviest) return { name: heaviest.species_name, label: formatWeight(heaviest.weight_g!) };
+  return null;
+}
 
 /** 기록들의 마릿수 합계 (count 합) */
 export function sumCount(catches: Pick<Catch, "count">[]): number {
@@ -83,6 +104,7 @@ export function computeStats(catches: Catch[], thisMonth: string): LogStats {
     longestThisMonth: longest
       ? { name: longest.species_name, length_cm: longest.length_cm! }
       : null,
+    biggestThisMonth: biggestOf(thisMonthCatches),
     topRigs,
     monthlyTrend,
   };
@@ -96,23 +118,19 @@ export type YearSummary = {
   speciesCount: number; // 잡은 어종 수
   topSpecies: CountItem | null; // 최다 어종
   tripDays: number; // 출조 일수 (기록이 있는 날짜 수, 한국 시간 기준)
-  longest: { name: string; length_cm: number } | null; // 최대어(길이)
-  heaviest: { name: string; weight_g: number } | null; // 최대어(무게)
+  biggest: Biggest | null; // 최대어 (길이 → 크기(지) → 무게 순서로 고름)
 };
 
 export function computeYearSummary(catches: Catch[], year: number): YearSummary {
   const list = catches.filter((c) => yearOf(c) === year);
   const species = countBy(list, (c) => c.species_name);
-  const longest = list.filter((c) => c.length_cm !== null).sort((a, b) => b.length_cm! - a.length_cm!)[0];
-  const heaviest = list.filter((c) => c.weight_g !== null).sort((a, b) => b.weight_g! - a.weight_g!)[0];
   return {
     year,
     total: sumCount(list),
     speciesCount: new Set(list.map((c) => c.species_id)).size,
     topSpecies: species[0] ?? null,
     tripDays: new Set(list.map((c) => toKstDateKey(new Date(c.caught_at)))).size,
-    longest: longest ? { name: longest.species_name, length_cm: longest.length_cm! } : null,
-    heaviest: heaviest ? { name: heaviest.species_name, weight_g: heaviest.weight_g! } : null,
+    biggest: biggestOf(list),
   };
 }
 
@@ -139,9 +157,29 @@ export function spotKeyOf(c: Pick<Catch, "spot_name" | "city" | "province">): st
   return `${spot ?? ""}|${area ?? c.province ?? ""}`;
 }
 
+/** 랭킹 탭: spot = 포인트 (갯바위·방파제·방식 미입력 기록), boat = 선사 (선상 기록) */
+export type RankingKind = "spot" | "boat";
+
+/**
+ * 랭킹에서 묶는 기준 (탭마다 다름). 그 탭에 들어가지 않는 기록이면 null
+ *  - 포인트 탭: 선상이 아닌 기록 → spotKeyOf (예전 기록은 방식이 비어 있어 모두 여기)
+ *  - 선사 탭: 선상 기록 → "선사 이름 + 시·군·구" (선사 이름이 없으면 시·군·구)
+ */
+export function rankingKeyOf(
+  c: Pick<Catch, "spot_name" | "city" | "province" | "fishing_type" | "boat_name">,
+  kind: RankingKind,
+): string | null {
+  if (kind === "spot") return c.fishing_type === "선상" ? null : spotKeyOf(c);
+  if (c.fishing_type !== "선상") return null;
+  const boat = c.boat_name?.trim() || null;
+  const area = c.city ?? null;
+  if (!boat && !area) return null;
+  return `boat|${boat ?? ""}|${area ?? c.province ?? ""}`;
+}
+
 export type SpotRow = {
-  key: string; // spotKeyOf 값 (누르면 이 포인트 기록만 보기)
-  spot: string | null; // 포인트 이름 (없으면 null → 시·군·구로 묶은 줄)
+  key: string; // rankingKeyOf 값 (누르면 이 포인트·선사 기록만 보기)
+  name: string | null; // 포인트 이름 또는 선사(배) 이름 (없으면 null → 시·군·구로 묶은 줄)
   area: string | null; // 시·군·구 (없으면 시·도)
   count: number;
   mainSpecies: string; // "넙치" / "넙치 외 2종"
@@ -150,11 +188,16 @@ export type SpotRow = {
 
 export type RankingPeriod = { kind: "year"; year: number } | { kind: "month"; month: string };
 
-export function computeSpotRanking(catches: Catch[], period: RankingPeriod, limit = 5): SpotRow[] {
+export function computeSpotRanking(
+  catches: Catch[],
+  period: RankingPeriod,
+  kind: RankingKind = "spot",
+  limit = 5,
+): SpotRow[] {
   const inPeriod = (c: Catch) => (period.kind === "year" ? yearOf(c) === period.year : monthOf(c) === period.month);
   const bySpot = new Map<string, Catch[]>();
   for (const c of catches) {
-    const key = spotKeyOf(c);
+    const key = rankingKeyOf(c, kind);
     if (!key || !inPeriod(c)) continue;
     bySpot.set(key, [...(bySpot.get(key) ?? []), c]);
   }
@@ -163,7 +206,7 @@ export function computeSpotRanking(catches: Catch[], period: RankingPeriod, limi
       const species = countBy(list, (c) => c.species_name);
       return {
         key,
-        spot: list[0].spot_name?.trim() || null,
+        name: (kind === "boat" ? list[0].boat_name : list[0].spot_name)?.trim() || null,
         area: list[0].city ?? list[0].province,
         count: sumCount(list),
         mainSpecies: species.length > 1 ? `${species[0].name} 외 ${species.length - 1}종` : species[0].name,
@@ -174,26 +217,26 @@ export function computeSpotRanking(catches: Catch[], period: RankingPeriod, limi
     .slice(0, limit);
 }
 
-// ── 기록 화면: 내가 썼던 채비·미끼 ─────────────────────────────────────
+// ── 기록 화면: 내가 썼던 채비·미끼·낚시대·선사 이름 ──────────────────────────
 
 /**
- * 내 기록에서 채비(또는 미끼) 값을 골라 칩 목록으로: 같은 어종에 쓴 것 먼저, 그 안에서 많이 쓴 순, 최대 limit개
- * (같은 값은 공백·대소문자 차이 없이 하나로)
+ * 내 기록에서 값(채비·미끼·낚시대·선사 이름)을 골라 목록으로: isSame(같은 어종 / 같은 시·군·구)인 기록에 쓴 것 먼저,
+ * 그 안에서 많이 쓴 순, 최대 limit개 (같은 값은 공백·대소문자 차이 없이 하나로)
  */
-export function rankMyGear(
-  rows: { species_id: string; rig: string | null; bait: string | null }[],
-  field: "rig" | "bait",
-  speciesId: string,
+export function rankMyGear<R>(
+  rows: R[],
+  valueOf: (row: R) => string | null | undefined,
+  isSame: (row: R) => boolean,
   limit = 6,
 ): string[] {
   const stats = new Map<string, { value: string; same: number; total: number }>();
   for (const r of rows) {
-    const value = r[field]?.trim();
+    const value = valueOf(r)?.trim();
     if (!value) continue;
-    const key = value.toLowerCase();
+    const key = value.replace(/\s/g, "").toLowerCase();
     const s = stats.get(key) ?? { value, same: 0, total: 0 };
     s.total++;
-    if (r.species_id === speciesId) s.same++;
+    if (isSame(r)) s.same++;
     stats.set(key, s);
   }
   return [...stats.values()]

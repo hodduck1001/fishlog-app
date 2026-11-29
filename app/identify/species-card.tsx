@@ -1,7 +1,7 @@
 // 선택된 어종의 정보 카드.
 // 금어기·금지체장 같은 법적 정보는 AI가 아니라 species.json + 코드 계산 결과만 보여줍니다.
 
-import { SPECIES_META, type Species } from "@/lib/species";
+import { SPECIES_META, splitRodOptions, type Species } from "@/lib/species";
 import { getSeasonStatus } from "@/lib/season";
 import SpecialNoteBox from "@/components/special-note-box";
 
@@ -92,6 +92,16 @@ export default function SpeciesCard({ species, today }: Props) {
         <h3 className="font-bold text-sky-900">🎣 추천 채비</h3>
         <dl className="mt-2 flex flex-col gap-1.5">
           <RigItem label="채비">{species.rig.method}</RigItem>
+          {/* 추천 낚시대 (species.json rig.rod, " / "로 나눈 여러 개는 한 줄씩) */}
+          {species.rig.rod && (
+            <RigItem label="낚시대">
+              {splitRodOptions(species.rig.rod).map((r) => (
+                <span key={r} className="block">
+                  {r}
+                </span>
+              ))}
+            </RigItem>
+          )}
           <RigItem label="미끼">{species.rig.bait}</RigItem>
           <RigItem label="바늘">{species.rig.hook}</RigItem>
           <RigItem label="팁">{species.rig.tip}</RigItem>
@@ -132,7 +142,7 @@ function InfoRow({ label, children }: { label: string; children: React.ReactNode
 function RigItem({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="flex gap-2">
-      <dt className="w-10 shrink-0 font-semibold text-sky-800">{label}</dt>
+      <dt className="w-12 shrink-0 font-semibold text-sky-800">{label}</dt>
       <dd className="text-slate-800">{children}</dd>
     </div>
   );

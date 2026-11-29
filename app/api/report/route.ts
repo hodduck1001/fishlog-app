@@ -16,7 +16,8 @@ const SYSTEM_PROMPT = `당신은 낚시 앱 "피쉬로그"의 월간 조과 리�
   예: "잡았고", "잡았어요", "썼어요" (O) / "잡으셨고", "잡으셨어요", "쓰셨어요" (X)
 - 마지막 문장은 다음 출조에 대한 가벼운 응원이나 제안으로 마무리하세요.
 - 마크다운, 목록, 이모지 없이 평범한 문장만 쓰세요.
-- topRigs는 전체 기간 기준입니다. monthlyTrend는 최근 6개월 월별 마릿수입니다.`;
+- topRigs는 전체 기간 기준입니다. monthlyTrend는 최근 6개월 월별 마릿수입니다.
+- biggestThisMonth는 이번 달 최대어 표시값입니다(길이 "42cm" → 없으면 갈치 크기 "5지" → 없으면 무게). "지"는 갈치 몸통 폭을 손가락 개수로 잰 단위라 cm로 바꾸지 마세요.`;
 
 const client = new Anthropic();
 
@@ -42,6 +43,9 @@ function sanitizeStats(raw: Partial<LogStats>): LogStats {
           name: text(raw.longestThisMonth.name),
           length_cm: num(raw.longestThisMonth.length_cm),
         }
+      : null,
+    biggestThisMonth: raw.biggestThisMonth
+      ? { name: text(raw.biggestThisMonth.name), label: text(raw.biggestThisMonth.label, 12) }
       : null,
     topRigs: counts(raw.topRigs, 3),
     monthlyTrend: (Array.isArray(raw.monthlyTrend) ? raw.monthlyTrend : [])

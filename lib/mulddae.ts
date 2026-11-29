@@ -23,18 +23,19 @@ export type MulddaeStyle = "서해" | "남해";
 
 /**
  * 물때 단계 (15일 주기 안에서 어디쯤인지) — 날짜 점수(lib/tide-score.ts)에서 씀
- *  - neap: 조금 전후 (음력 7~10일, 22~25일)
- *  - rising: 중들물, 물살이 세지는 중 (음력 11~13일, 26~28일)
- *  - spring: 사리 전후 (음력 14~3일, 29~18일)
- *  - falling: 사리 뒤, 물살이 약해지는 중 (음력 4~6일, 19~21일)
+ *  - neap: 조금(소조기) 전후 (음력 7~10일, 22~25일)
+ *  - rising: 중간 물때, 물살이 세지는 중 (음력 11~13일, 26~28일)
+ *  - spring: 사리(대조기) 전후 (음력 14~3일, 29~18일)
+ *  - falling: 중간 물때, 사리 뒤 물살이 약해지는 중 (음력 4~6일, 19~21일)
+ * 표기는 lib/tide.ts와 같은 규칙: 괄호 앞이 낚시인이 쓰는 말 (2026-11-29 요청)
  */
 export type TidePhase = "neap" | "rising" | "spring" | "falling";
 
 export const PHASE_LABEL: Record<TidePhase, string> = {
-  neap: "조금 전후",
-  rising: "중들물",
-  spring: "사리 전후",
-  falling: "사리 뒤",
+  neap: "조금(소조기) 전후",
+  rising: "중간 물때(물살 세지는 중)",
+  spring: "사리(대조기) 전후",
+  falling: "중간 물때(사리 뒤, 물살 약해지는 중)",
 };
 
 /**
@@ -78,7 +79,7 @@ function phaseOf(cycleDay: number): TidePhase {
   return "spring"; // 14, 15, 1, 2, 3
 }
 
-/** 날짜 + 셈법 → 물때 */
+/** 날짜 + 셈법 → 물때 (화면 표기는 lib/tide.ts의 mulddaeLabel: "조금" → "조금(소조기)") */
 export function getMulddae(dateKey: string, style: MulddaeStyle): Mulddae {
   const lunar = toLunar(dateKey);
   const c = cycleDayOf(lunar.day);

@@ -91,14 +91,19 @@ export function cityFromKakao(province: string, depth2: string): string | null {
   return null;
 }
 
-/** 화면 표시용: "비응항 · 군산시" / "군산시" / "전북특별자치도" (아무것도 없으면 예전 region 그대로) */
+/**
+ * 화면 표시용: "비응항 · 군산시" / "군산시" / "전북특별자치도" (아무것도 없으면 예전 region 그대로)
+ * 선상 기록은 포인트 대신 선사(배) 이름: "○○호 · 태안군"
+ */
 export function formatPlace(c: {
   province: string | null;
   city: string | null;
   spot_name: string | null;
+  boat_name?: string | null;
   region: string | null;
 }): string | null {
   const area = c.city ?? c.province;
-  if (c.spot_name && area) return `${c.spot_name} · ${area}`;
-  return c.spot_name ?? area ?? c.region;
+  const name = c.spot_name ?? c.boat_name ?? null;
+  if (name && area) return `${name} · ${area}`;
+  return name ?? area ?? c.region;
 }

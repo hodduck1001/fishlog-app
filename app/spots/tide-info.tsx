@@ -1,11 +1,11 @@
 "use client";
 
-// 물때 설명 ⓘ 버튼 + 팝업 (대조기·소조기·중간 물때, 해당하는 칸은 강조). 바깥을 누르거나 Esc를 누르면 닫힘
-//  - TideInfo: 카드의 "🌊 물때 ⓘ 대조기" 항목 (바다낚시지수 API의 물때)
+// 물때 설명 ⓘ 버튼 + 팝업 (사리(대조기)·조금(소조기)·중간 물때, 해당하는 칸은 강조). 바깥을 누르거나 Esc를 누르면 닫힘
+//  - TideInfo: 카드의 "🌊 물때 ⓘ 사리(대조기)" 항목 (바다낚시지수 API의 물때 "대조기"를 tideLabel로 바꿔 표시)
 //  - 조석 상자(tide-box.tsx)의 "물살 ⓘ"에서도 같은 팝업을 씀
 
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
-import { TIDE_INFO, getTideKind, type TideKind } from "@/lib/tide";
+import { TIDE_INFO, getTideKind, tideLabel, type TideKind } from "@/lib/tide";
 
 /** 팝업 열림 상태 + 바깥 클릭·Esc로 닫기. boxRef는 버튼과 팝업을 감싸는 요소에 붙임 */
 export function useTideHelp() {
@@ -116,7 +116,7 @@ export function InfoTip({ label, text, children }: { label: string; text: string
   );
 }
 
-/** 카드 데이터 칸의 "🌊 물때 ⓘ 대조기" (바다낚시지수 API 값) */
+/** 카드 데이터 칸의 "🌊 물때 ⓘ 사리(대조기)" (바다낚시지수 API 값을 낚시인 표기로) */
 export default function TideInfo({ tide }: { tide: string | null }) {
   const { boxRef, help } = useTideHelp();
   return (
@@ -125,7 +125,7 @@ export default function TideInfo({ tide }: { tide: string | null }) {
         🌊 물때
         <TideHelpButton help={help} label="물때 설명 보기" />
       </dt>
-      <dd className="inline text-slate-800">{tide ?? "-"}</dd>
+      <dd className="inline text-slate-800">{tideLabel(tide) ?? "-"}</dd>
       <TideHelpPopup help={help} highlight={getTideKind(tide)} />
     </div>
   );

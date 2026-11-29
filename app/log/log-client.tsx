@@ -2,9 +2,9 @@
 // 낚시 일지 본문 (브라우저에서 실행).
 // 1) 화면이 열리면 Supabase에서 기록을 불러옴
 // 2) 연도·월을 고르면 lib/stats.ts로 통계를 계산해서 통계 영역에 넘김
-//    (연간 요약 → 이번 달 통계 → 월별 추이 → 포인트 랭킹)
+//    (연간 요약 → 이번 달 통계 → 월별 추이 → 포인트·선사 랭킹)
 // 3) 날짜별 / 어종별 / 지역별 탭으로 묶어서 카드 목록을 보여줌
-//    포인트 랭킹에서 포인트를 누르면 그 포인트(그 기간) 기록만 보여줌
+//    랭킹에서 포인트(또는 선사)를 누르면 그 포인트(그 기간) 기록만 보여줌
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
@@ -15,8 +15,9 @@ import {
   computeYearSummary,
   computeYearTrend,
   groupCatches,
-  spotKeyOf,
+  rankingKeyOf,
   type GroupBy,
+  type RankingKind,
   type RankingPeriod,
   type SpotRow,
 } from "@/lib/stats";
@@ -41,8 +42,14 @@ export default function LogClient() {
   // 고른 연도·월 (null = 아직 안 고름 → 기록을 불러온 시점의 이번 달)
   const [picked, setPicked] = useState<{ year: number; month: number } | null>(null);
   const [rankingTab, setRankingTab] = useState<RankingTab>("year");
-  // 포인트 랭킹에서 누른 포인트 (그 포인트·그 기간 기록만 목록에 보여줌)
-  const [spotFilter, setSpotFilter] = useState<{ key: string; label: string; period: RankingPeriod } | null>(null);
+  const [rankingKind, setRankingKind] = useState<RankingKind>("spot"); // [포인트] / [선사] 탭
+  // 랭킹에서 누른 포인트·선사 (그 포인트·그 기간 기록만 목록에 보여줌)
+  const [spotFilter, setSpotFilter] = useState<{
+    key: string;
+    kind: RankingKind;
+    label: string;
+    period: RankingPeriod;
+  } | null>(null);
   const listRef = useRef<HTMLElement>(null);
 
   // 화면이 처음 열릴 때 한 번만 기록 불러오기
@@ -93,8 +100,13 @@ export default function LogClient() {
     [catchList, year, monthKey],
   );
   const ranking = useMemo(
-    () => computeSpotRanking(catchList, rankingTab === "year" ? { kind: "year", year } : { kind: "month", month: monthKey }),
-    [catchList, rankingTab, year, monthKey],
+    () =>
+      computeSpotRanking(
+        catchList,
+        rankingTab === "year" ? { kind: "year", year } : { kind: "month", month: monthKey },
+        rankingKind,
+      ),
+    [catchList, rankingTab, rankingKind, year, monthKey],
   );
   // 목록: 포인트를 골랐으면 그 포인트·그 기간 기록만
   const listed = useMemo(() => {
@@ -103,7 +115,7 @@ export default function LogClient() {
     return catchList.filter((c) => {
       const mk = toKstMonthKey(new Date(c.caught_at));
       const inPeriod = p.kind === "year" ? mk.startsWith(`${p.year}-`) : mk === p.month;
-      return inPeriod && spotKeyOf(c) === spotFilter.key;
+      return inPeriod && rankingKeyOf(c, spotFilter.kind) === spotFilter.key;
     });
   }, [catchList, spotFilter]);
   const groups = useMemo(() => groupCatches(listed, tab), [listed, tab]);
@@ -113,7 +125,12 @@ export default function LogClient() {
 
   function pickSpot(row: SpotRow) {
     const periodLabel = rankingPeriod.kind === "year" ? `${year}년` : `${year}년 ${month}월`;
-    setSpotFilter({ key: row.key, label: `${[row.spot, row.area].filter(Boolean).join(" · ")} (${periodLabel})`, period: rankingPeriod });
+    setSpotFilter({
+      key: row.key,
+      kind: rankingKind,
+      label: `${rankingKind === "boat" ? "🚤 " : ""}${[row.name, row.area].filter(Boolean).join(" · ")} (${periodLabel})`,
+      period: rankingPeriod,
+    });
     listRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
@@ -182,6 +199,8 @@ export default function LogClient() {
         monthKey={monthKey}
         {...statsView}
         ranking={ranking}
+        rankingKind={rankingKind}
+        onRankingKind={setRankingKind}
         rankingTab={rankingTab}
         onRankingTab={setRankingTab}
         onPickSpot={pickSpot}

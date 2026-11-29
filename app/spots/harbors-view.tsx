@@ -1,6 +1,7 @@
 // 낚시지수가 없는 바다 어종의 결과 화면 (억지로 포인트를 고르지 않음)
-// 회색 배지 + 제철·금어기·기본 채비(species.json) + 지도
-// + 출항지 카드(harbors.json): 추천 날짜(물때 점수 1위 날) · 점수 이유 · 조석(만조·간조·물때·물살) · 이동
+// 회색 배지 + 제철·금어기·요청 방식에 맞는 채비·낚시대(species.json) + 지도
+// + 장소 카드: 선상 → 출항지(harbors.json) / 갯바위·방파제 → 연안 후보(바다낚시지수 갯바위 예보 지점 위치)
+//   추천 날짜(물때 점수 1위 날) · 점수 이유 · 조석(만조·간조·물때·물살) · 이동
 //   · AI 추천 이유·상황별 공략법 (실패하면 기본 문구)
 
 import { useMemo } from "react";
@@ -36,11 +37,12 @@ export default function HarborsView({ result, location }: { result: HarborsResul
     [result.harbors],
   );
   const { seasonFit, closedFit } = result;
+  const shore = result.placeKind === "shore";
 
   return (
     <section className="flex flex-col gap-3">
       <p className="self-start rounded-lg bg-slate-200 px-3 py-1.5 text-xs font-bold text-slate-700">
-        ℹ️ 낚시지수 미제공 어종: 시즌·물때 기반 추천
+        ℹ️ 낚시지수 미제공 어종: 시즌·물때 기반 {shore ? "연안 후보" : "출항지"} 추천
       </p>
       {result.aiFailed ? (
         <p className="rounded-lg bg-slate-100 p-2.5 text-xs text-slate-600">
@@ -67,11 +69,20 @@ export default function HarborsView({ result, location }: { result: HarborsResul
           </p>
           {closedFit.note && <p className="text-xs text-slate-500">※ {closedFit.note}</p>}
         </div>
+        {/* 요청 방식(선상 / 갯바위·방파제, 루어 등)에 맞는 채비·낚시대만 (lib/fishing-style.ts가 거름) */}
         <div>
-          <p className="font-semibold text-slate-700">🎣 기본 채비</p>
-          <p className="text-slate-800">
-            {result.rig.method} · 미끼 {result.rig.bait}
+          <p className="font-semibold text-slate-700">
+            🎣 {result.styleLabel ? `${result.styleLabel} 채비` : "기본 채비"}
           </p>
+          {result.rig.method ? (
+            <p className="text-slate-800">
+              {result.rig.method}
+              {result.rig.bait && ` · 미끼 ${result.rig.bait}`}
+            </p>
+          ) : (
+            <p className="text-slate-600">species.json에 이 방식에 맞는 채비 정보가 없어요.</p>
+          )}
+          {result.rig.rod && <p className="text-slate-700">낚시대: {result.rig.rod}</p>}
         </div>
       </div>
 
@@ -79,20 +90,29 @@ export default function HarborsView({ result, location }: { result: HarborsResul
         <p key={n} className="rounded-lg bg-slate-100 p-2.5 text-xs text-slate-600">ℹ️ {n}</p>
       ))}
 
-      <KakaoMap me={location} spots={places} label="추천 출항지" />
+      <KakaoMap me={location} spots={places} label={shore ? "연안 후보" : "추천 출항지"} />
 
       {result.harbors.map((h) => (
-        <HarborCard key={h.name} harbor={h} origin={location} />
+        <HarborCard key={h.name} harbor={h} origin={location} shore={shore} />
       ))}
       <p className="text-xs text-slate-500">
-        ※ 추천 날짜는 어종별 물살 선호와 그날 물때·물살로 매긴 점수가 가장 높은 날이고, 출항지 순위는 &apos;물때
-        점수 − 걸리는 시간&apos;으로 코드가 계산했어요.
+        ※ 추천 날짜는 어종별 물살 선호와 그날 물때·물살로 매긴 점수가 가장 높은 날이고, {shore ? "장소" : "출항지"}{" "}
+        순위는 &apos;물때 점수 − 걸리는 시간&apos;으로 코드가 계산했어요.
+        {shore && " 연안 후보는 바다낚시지수 갯바위 예보 지점 위치예요(먼바다 지점은 뺐어요)."}
       </p>
     </section>
   );
 }
 
-function HarborCard({ harbor, origin }: { harbor: RecommendedHarbor; origin: UserLocation | null }) {
+function HarborCard({
+  harbor,
+  origin,
+  shore,
+}: {
+  harbor: RecommendedHarbor;
+  origin: UserLocation | null;
+  shore: boolean; // 연안 후보 카드 (출항지가 아님)
+}) {
   return (
     <article className="flex flex-col gap-3 rounded-xl bg-white p-4 shadow-sm">
       {harbor.overLimit && (
@@ -105,9 +125,11 @@ function HarborCard({ harbor, origin }: { harbor: RecommendedHarbor; origin: Use
           {harbor.rank}
         </span>
         <div className="min-w-0 flex-1">
-          <h3 className="text-lg font-bold">⚓ {harbor.name}</h3>
+          <h3 className="text-lg font-bold">
+            {shore ? "🪨" : "⚓"} {harbor.name}
+          </h3>
           <p className="text-sm text-slate-600">
-            {harbor.region} · {harbor.sea} · 선상 출항지
+            {shore ? "갯바위·방파제 연안 후보 (조황 미확인)" : `${harbor.region} · ${harbor.sea} · 선상 출항지`}
           </p>
         </div>
         <span className="shrink-0 rounded-full bg-slate-200 px-2.5 py-1 text-xs font-bold text-slate-600">

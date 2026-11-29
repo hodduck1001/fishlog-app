@@ -9,6 +9,7 @@ import { getSpeciesById } from "@/lib/species";
 import { getCatchSeasonWarning } from "@/lib/season";
 import { formatKstDate, formatKstTime } from "@/lib/date-utils";
 import { formatPlace } from "@/lib/regions";
+import { FISHING_TYPE_ICON } from "@/lib/fishing-style";
 
 type Props = {
   item: Catch;
@@ -64,7 +65,7 @@ export default function CatchCard({ item, showDate, onDelete }: Props) {
                 {/* 여러 마리면 "갈치 ×15" */}
                 {item.count > 1 && <span className="ml-0.5 text-emerald-700"> ×{item.count}</span>}
               </span>
-              {/* 최대어 크기: "42cm" / "1.2kg" / 둘 다 있으면 "42cm · 1.2kg" (여러 마리면 "최대 42cm") */}
+              {/* 최대어 크기: "42cm" / "1.2kg" / 갈치 "4지" / 둘 다 있으면 "42cm · 1.2kg" (여러 마리면 "최대 42cm") */}
               {formatSize(item) && (
                 <span className="font-semibold text-sky-700">
                   {item.count > 1 && <span className="text-xs font-normal text-slate-500">최대 </span>}
@@ -107,11 +108,18 @@ export default function CatchCard({ item, showDate, onDelete }: Props) {
           <p className="text-xs text-slate-500">
             {showDate && `${formatKstDate(caught)} `}
             {formatKstTime(caught)}
-            {formatPlace(item) && ` · ${formatPlace(item)}`}
+            {/* 낚시 방식 아이콘 (🚤 선상 / 🪨 갯바위 / 🧱 방파제 — 예전 기록은 없음) + 포인트 또는 선사 이름 */}
+            {(item.fishing_type || formatPlace(item)) && " · "}
+            {item.fishing_type && (
+              <span title={item.fishing_type} aria-label={item.fishing_type}>
+                {FISHING_TYPE_ICON[item.fishing_type]}{" "}
+              </span>
+            )}
+            {formatPlace(item)}
           </p>
-          {(item.rig || item.bait) && (
+          {(item.rig || item.bait || item.rod) && (
             <p className="mt-1 truncate text-xs text-slate-700">
-              🎣 {[item.rig, item.bait].filter(Boolean).join(" / ")}
+              🎣 {[item.rig, item.bait, item.rod].filter(Boolean).join(" / ")}
             </p>
           )}
           {item.memo && <p className="mt-0.5 line-clamp-2 text-xs text-slate-600">{item.memo}</p>}

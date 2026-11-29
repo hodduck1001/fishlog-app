@@ -2,6 +2,7 @@
 // ↑ 이 파일은 브라우저에서 실행됩니다. (버튼 클릭, 사진 선택 같은 상호작용 담당)
 // 흐름: 사진 선택 → 1024px로 줄이기(+ 원본에서 EXIF 촬영 날짜·GPS 읽기) → 미리보기 → "분석하기"
 //       → /api/identify 호출 → 결과 표시 → "이 물고기 일지에 기록하기"(사진·어종·AI 결과·EXIF를 /log/new로 넘김)
+//       (AI 결과에 든 사진 속 마릿수 추정은 화면에 보이지 않고, 넘겨받은 기록 화면의 마릿수 칸 기본값으로만 씀)
 // 사진 버튼·후보 선택 UI·서버 호출 함수는 기능 3(/log/new)과 함께 쓰는 공용 부품입니다.
 
 import { useState } from "react";
@@ -9,7 +10,7 @@ import { useRouter } from "next/navigation";
 import { resizeImage, type ResizedImage } from "@/lib/resize-image";
 import { getSpeciesById } from "@/lib/species";
 import { getTodayMMDD } from "@/lib/season";
-import { autoSelectId, countWarning, requestIdentify } from "@/lib/identify-api";
+import { autoSelectId, requestIdentify } from "@/lib/identify-api";
 import { readPhotoMeta, type PhotoMeta } from "@/lib/photo-meta";
 import { saveHandoff } from "@/lib/catch-handoff";
 import type { IdentifyResult } from "@/lib/identify-types";
@@ -142,19 +143,8 @@ export default function IdentifyClient() {
         />
       )}
 
-      {/* ── 4-c. 사진 속 마릿수 (AI 추정 — 일지로 넘어가면 마릿수 기본값) ── */}
-      {result?.is_fish && result.count_estimate !== null && (
-        <div className="rounded-xl bg-white p-3 text-sm shadow-sm">
-          <p>
-            🔢 사진 속 마릿수(AI 추정): <b>약 {result.count_estimate}마리</b>
-          </p>
-          {countWarning(result.count_estimate, result.count_confidence) && (
-            <p className="mt-1 text-xs text-amber-800">
-              ⚠️ {countWarning(result.count_estimate, result.count_confidence)}
-            </p>
-          )}
-        </div>
-      )}
+      {/* 사진 속 마릿수(AI 추정)는 이 화면에 보여 주지 않음 (2026-11-29 요청).
+          판별 결과(result.count_estimate)는 "일지에 기록하기"로 넘길 때 같이 넘어가서 /log/new 마릿수 칸에 자동으로 들어감 */}
 
       {/* ── 5. 일지에 기록하기 (어종이 정해졌을 때) ── */}
       {selectedSpecies && result && (

@@ -38,12 +38,19 @@ export type Species = {
   min_size: MinSize | null;
   /** 수산자원관리법 외 별도 법적 주의사항 (예: 생태계교란 생물). 없는 어종은 필드 자체가 없음 */
   special_note?: string | null;
-  rig: { method: string; bait: string; hook: string; tip: string };
+  /** rod: 추천 낚시대. " / "로 여러 개 (예: "선상 광어 다운샷대(1.9~2.2m) / 연안 루어는 쇼어지깅·농어 루어대") */
+  rig: { method: string; bait: string; hook: string; tip: string; rod: string };
   rarity: number;
 };
 
-/** species.json에 실제로 들어 있는 모양 (34종 모두 season_months가 있지만, 새 어종을 추가할 때 빠져도 동작하게 선택 칸으로 둠) */
-type RawSpecies = Omit<Species, "season_months"> & { season_months?: number[] };
+/**
+ * species.json에 실제로 들어 있는 모양.
+ * 34종 모두 season_months·rig.rod가 있지만, 새 어종을 추가할 때 빠져도 동작하게 선택 칸으로 둠
+ */
+type RawSpecies = Omit<Species, "season_months" | "rig"> & {
+  season_months?: number[];
+  rig: Omit<Species["rig"], "rod"> & { rod?: string };
+};
 
 type SpeciesFile = {
   meta: {
@@ -75,6 +82,7 @@ export const SPECIES: Species[] = data.species.map((s) => ({
   // 1순위: species.json의 season_months / 없거나 빈 배열이면: season 문장에서 계산
   // (빈 배열을 그대로 쓰면 "제철인 달이 하나도 없음"이 되어 버리므로 계산으로 넘김)
   season_months: s.season_months?.length ? s.season_months : parseSeasonMonths(s.season),
+  rig: { ...s.rig, rod: s.rig.rod ?? "" }, // rod 칸이 없는 어종은 빈 글자 (추천 낚시대 없음)
 }));
 
 /** 법령 출처·확인일 등 메타 정보 */
@@ -115,6 +123,34 @@ export function splitOptions(text: string): string[] {
   result.push(current.trim());
   return result.filter(Boolean);
 }
+
+/**
+ * 추천 낚시대 rig.rod → 한 줄씩: "선상 우럭대(1.8~2.4m) / 연안 락피쉬 루어대(7~8ft)" → 2개
+ * (rod는 쉼표가 아니라 " / "로 나눔 — "7~8ft, UL"처럼 괄호 안 쉼표가 있어서)
+ */
+export function splitRodOptions(text: string): string[] {
+  return text
+    .split(" / ")
+    .map((s) => s.trim())
+    .filter(Boolean);
+}
+
+// ── 갈치 크기 "지" ────────────────────────────────────────────────────
+// 갈치는 길이(cm) 대신 몸통 폭을 손가락 개수로 잰 "지"로 크기를 말함 (2지, 2.5지, 3지 …)
+// ⚠️ 법정 금지체장(항문장 18cm)과 "지"는 서로 바꿀 수 없음 → 방류 여부를 자동 판단하지 않고 안내 문구만
+
+/** "지" 단위로 크기를 기록하는 어종 id */
+const FINGER_SIZE_SPECIES_IDS = ["hairtail"]; // 갈치
+
+export function usesFingerSize(species: Pick<Species, "id"> | undefined): boolean {
+  return !!species && FINGER_SIZE_SPECIES_IDS.includes(species.id);
+}
+
+/** 크기(지) 고르기 버튼: 2지 ~ 6지, 0.5 단위 (그 밖의 값은 직접 입력) */
+export const FINGER_SIZE_OPTIONS = [2, 2.5, 3, 3.5, 4, 4.5, 5, 5.5, 6];
+
+/** DB size_finger 허용 범위 (supabase/add-fishing-details.sql의 check와 같음) */
+export const FINGER_SIZE_MAX = 10;
 
 // ── 제철 달 계산 ──────────────────────────────────────────────────────
 // (계산에 쓰는 표 ALL_MONTHS·SEASON_WORD_MONTHS는 SPECIES를 만들기 전에 있어야 해서 파일 위쪽에 둠)

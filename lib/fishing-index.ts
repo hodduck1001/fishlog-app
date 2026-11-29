@@ -167,6 +167,18 @@ export async function getFishingIndex(method: FishingMethod): Promise<IndexSlot[
   return slots;
 }
 
+/**
+ * 먼바다 예보 지점인지: 이름이 "목포북항서측(53km)"처럼 기준 항구에서 10km 이상 떨어진 바다 위 좌표
+ * → 갯바위·방파제(연안) 요청에는 쓰지 않음 (배를 타야만 가는 곳이라 연안 포인트가 아님)
+ * 49개 지점 중 10곳 (2026-11-29 확인: 목포북항서측(53km), 서망항남측(27km), 안흥항 27·30·40km,
+ *  인천항서측(24km), 임원항동북동(10km), 척포항 24·25km, 하리항남서(14km))
+ */
+const OFFSHORE_MIN_KM = 10;
+export function isOffshorePoint(pointName: string): boolean {
+  const m = pointName.match(/\((\d+)km\)\s*$/);
+  return !!m && Number(m[1]) >= OFFSHORE_MIN_KM;
+}
+
 /** 화면 표시용 시간대: "일" → "종일" */
 export function formatSession(session: string): string {
   return session === "일" ? "종일" : session;
