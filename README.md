@@ -1,36 +1,137 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# 🎣 피쉬로그 (FishLog)
 
-## Getting Started
+> 사진 한 장으로 물고기를 알아보고, 물때와 이동 시간에 맞는 낚시 포인트를 추천받고, 금어기·금지체장을 지키며 조과를 기록하는 모바일 낚시 앱
 
-First, run the development server:
+- **배포 주소:** [정식 주소]
+- **화면:** 휴대폰 브라우저 기준 (모바일 우선)
+- **AI 사용 기록:** [ai-log.md](ai-log.md)
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+---
+
+## 핵심 기능
+
+### 1. AI 어종 판별 (`/identify`)
+사진을 찍거나 고르면 Claude가 앱이 지원하는 34종 안에서만 어종 후보와 확신도를 알려 줍니다. 확신도가 낮으면 후보 중에서 직접 고르게 합니다.
+어종 카드의 금어기·포획금지체장은 AI가 아니라 법령 데이터(`data/species.json`)를 코드로 오늘 날짜와 비교해 보여 주고, 추천 채비·미끼·낚시대도 함께 보여 줍니다.
+"이 물고기 일지에 기록하기"를 누르면 사진·어종·촬영 날짜·위치·추정 마릿수가 기록 화면으로 그대로 넘어갑니다.
+
+### 2. AI 포인트 추천 (`/spots`)
+"진도 근처 갯바위 루어낚시 다음주 금요일"처럼 말로 물으면 Claude가 어종·날짜·낚시 방식(선상/갯바위/방파제)·낚시법(루어/찌/원투)·위치·이동 조건을 뽑아냅니다.
+포인트 순위는 코드가 정합니다. 국립해양조사원 바다낚시지수, 카카오 길찾기 이동 시간, 조석예보 물때 점수로 3곳을 고르고, Claude는 그 3곳에 대한 추천 이유와 공략법만 씁니다.
+낚시지수가 없는 어종은 출항지(선상)나 연안 후보(갯바위·방파제)를 시즌과 물때로 추천합니다. 조건에 맞는 곳이 없으면 억지로 추천하지 않고 "없음"과 대안을 보여 줍니다.
+
+### 3. AI 낚시 일지 (`/log`)
+사진을 올리면 날짜·GPS·어종·마릿수가 자동으로 채워지고, 낚시 방식·선사 이름, 채비·미끼·낚시대(추천 + 내가 쓴 것), 크기(갈치는 "지" 단위)를 기록합니다. 잡은 날짜가 금어기이거나 금지체장 이하이면 경고합니다.
+연간 요약, 월별 추이, 포인트·선사 랭킹은 코드가 계산하고, Claude는 통계 숫자만 받아 2~3문장짜리 월간 리포트를 씁니다.
+
+---
+
+## 기술 스택
+
+| 구분 | 사용 기술 |
+|---|---|
+| 프레임워크 | Next.js 16 (App Router), React 19, TypeScript |
+| 화면 | Tailwind CSS 4, Recharts (통계 그래프) |
+| AI | Anthropic Claude API (`claude-sonnet-5-5`, `@anthropic-ai/sdk`) — 서버 API 라우트에서만 호출 |
+| DB·사진 저장 | Supabase (PostgreSQL + Storage) |
+| 지도·위치 | 카카오 지도 JavaScript API, 카카오 로컬 API, 카카오모빌리티 길찾기 API |
+| 해양 데이터 | 국립해양조사원 바다낚시지수, 조석예보(고·저조) — 공공데이터포털 |
+| 기타 라이브러리 | exifr (사진 촬영 날짜·GPS), korean-lunar-calendar (음력 물때 계산) |
+| 배포 | Vercel |
+
+---
+
+## 시스템 구조
+
+### 원칙: AI는 판단·설명, 법령·포인트·통계는 데이터와 코드
+
+AI가 틀리면 안 되는 일(법령 판정, 순위, 숫자 계산)은 데이터와 코드가 하고, AI는 사진·문장처럼 사람의 판단이 필요한 일과 설명하는 글만 맡습니다.
+
+| 하는 일 | 담당 | 어떻게 |
+|---|---|---|
+| 사진 속 어종·마릿수 판단 | 🤖 AI | species.json 34종 목록 안에서만 고르게 응답 형식(JSON 스키마)을 고정 |
+| 질문 문장 이해 (어종·날짜·방식·이동 조건) | 🤖 AI | 허용값 목록(enum) 밖의 값이 나올 수 없게 하고, 서버 코드가 한 번 더 검사 |
+| 추천 이유·공략법, 월간 리포트 문장 | 🤖 AI | 코드가 정한 데이터만 받아 설명만 씀 (순위 변경·장소 추가·숫자 지어내기 금지) |
+| 금어기·포획금지체장 판정 | 📐 데이터+코드 | `data/species.json`(법령 별표) + `lib/season.ts` |
+| 포인트 순위 | 📐 데이터+코드 | 낚시지수 × 이동 시간(`lib/spot-ranking.ts`), 물때 점수(`lib/tide-score.ts`) |
+| 요청 방식에 맞는 채비 고르기 | 📐 데이터+코드 | `lib/fishing-style.ts` (갯바위 요청에 선상 채비가 나오지 않게) |
+| 통계 (마릿수·최대어·랭킹) | 📐 데이터+코드 | `lib/stats.ts` |
+
+### 흐름
+
+```mermaid
+flowchart LR
+  U[휴대폰 브라우저] --> P[Next.js 화면]
+  P --> API[서버 API 라우트<br/>키는 서버에만]
+  API --> C[Claude API<br/>판별 · 문장 이해 · 설명]
+  API --> G[공공데이터포털<br/>바다낚시지수 · 조석예보]
+  API --> K[카카오 API<br/>지역 검색 · 길찾기]
+  API --> D[(data/*.json<br/>어종 · 법령 · 출항지)]
+  P --> S[(Supabase<br/>일지 · 사진)]
+  P --> M[카카오 지도]
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### 폴더
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| 폴더 | 내용 |
+|---|---|
+| `app/` | 화면(`identify`, `spots`, `log`)과 서버 API 라우트(`app/api/…`) |
+| `lib/` | 계산 코드 (금어기, 순위, 물때, 통계, 낚시 방식 분류 등) |
+| `data/` | 어종·법령(species.json), 출항지(harbors.json), 행정구역, 조석 예보지점 등 |
+| `supabase/` | DB 테이블·컬럼을 만드는 SQL |
+| `docs/` | 공공 API 응답 예시와 어종 지원 조사 결과 |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+---
 
-## Learn More
+## 데이터 출처와 라이선스
 
-To learn more about Next.js, take a look at the following resources:
+| 데이터 | 출처 | 앱에서 쓰는 곳 | 이용 조건 |
+|---|---|---|---|
+| 금어기·포획금지체장 | 수산자원관리법 시행령 [별표 1]·[별표 2] (국가법령정보센터, 2026-11-29 확인) | `species.json`의 `closed_season`·`min_size` → 판별 카드·기록 경고·포인트 추천 | 법령은 저작권법 제7조에 따라 보호받지 않는 저작물. 화면에 출처 링크 표시 |
+| 바다낚시지수 | 국립해양조사원, 공공데이터포털 오픈 API | `/spots` 포인트 후보·낚시지수·파고·수온 | 공공데이터포털 이용 조건에 따라 화면에 출처 표시 |
+| 조석예보(고·저조) | 국립해양조사원, 공공데이터포털 오픈 API (예보지점 코드는 공식 활용가이드) | `/spots` 만조·간조 시각, 물살, 물때 점수 | 같음 |
+| 지도·지역·길찾기 | 카카오 지도 JavaScript API, 카카오 로컬 API, 카카오모빌리티 길찾기 API | 지도 마커, 지역 검색, 사진 GPS → 시·군·구, 차 이동 시간 | Kakao Developers 이용약관과 사용량 한도 안에서 사용 |
+| 생태계교란 생물 | 생태계교란 생물 지정 고시 (생물다양성 보전 및 이용에 관한 법률) | 큰입배스 `special_note` — "방생·이동 금지" 주의 박스 | 고시는 저작권법 제7조에 따라 보호받지 않는 저작물 |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+※ 법령·고시는 바뀔 수 있어 앱 화면에 "출조 전 최신 고시를 꼭 확인하세요"를 함께 보여 줍니다.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+---
 
-## Deploy on Vercel
+## 실행 방법
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+### 1. 패키지 설치
+```bash
+npm install
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+### 2. `.env.local` 준비
+프로젝트 맨 위 폴더에 `.env.local` 파일을 만들고 아래 6개를 넣습니다. **값(키)은 저장소에 올리지 않습니다** (`.gitignore`에 포함).
+
+| 환경변수 이름 | 용도 | 어디서 쓰나 |
+|---|---|---|
+| `ANTHROPIC_API_KEY` | Claude API (판별·문장 이해·설명·리포트) | 서버만 |
+| `DATA_GO_KR_KEY` | 공공데이터포털 서비스 키 (바다낚시지수·조석예보) | 서버만 |
+| `KAKAO_REST_API_KEY` | 카카오 로컬·길찾기 REST API | 서버만 |
+| `NEXT_PUBLIC_KAKAO_JS_KEY` | 카카오 지도 JavaScript 키 | 브라우저 |
+| `NEXT_PUBLIC_SUPABASE_URL` | Supabase 프로젝트 주소 | 브라우저 |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase 공개(anon) 키 | 브라우저 |
+
+`NEXT_PUBLIC_`이 붙지 않은 키는 브라우저로 보내지 않고 서버 API 라우트에서만 씁니다.
+
+### 3. DB 준비 (Supabase SQL Editor에서 차례로 실행)
+`supabase/schema.sql` → `add-weight.sql` → `add-region-parts.sql` → `add-count.sql` → `add-fishing-details.sql`
+(모두 여러 번 실행해도 안전하게 작성되어 있습니다.)
+
+### 4. 개발 서버 실행
+```bash
+npm run dev
+```
+브라우저에서 http://localhost:3000 을 엽니다. 배포용 빌드 확인은 `npm run build`.
+
+---
+
+## AI 생성 정보 고지
+
+- **데이터 초안:** `data/species.json`의 채비(`rig`)·시즌(`season`, `season_months`)·낚시대(`rig.rod`)와 `data/harbors.json`(출항지·출조 어종)은 **Claude가 작성한 초안을 본인이 검수**해 사용했습니다. 실제 현장·선사 사정과 다를 수 있어, 앱에 "출조 전 선사에 확인" 안내를 함께 보여 줍니다.
+- **앱이 실시간으로 만드는 AI 결과:** 어종 판별, 사진 속 마릿수 추정, 추천 이유·상황별 공략법, 월간 리포트는 Claude API가 그때그때 생성합니다. 틀릴 수 있어 화면에 "AI" 배지나 "AI 추정 · 수정 가능" 표시를 붙였고, 법령 판정과 순위에는 쓰지 않습니다.
+- **코드 작성:** 기획은 Claude(채팅), 구현은 Claude Code의 도움을 받았고, 날짜별 사용 내용과 직접 검증·수정한 내용은 [ai-log.md](ai-log.md)에 기록했습니다.
