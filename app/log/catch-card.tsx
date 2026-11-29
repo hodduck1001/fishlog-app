@@ -1,5 +1,5 @@
 "use client";
-// 조과 기록 1건을 보여주는 카드 (왼쪽 사진 썸네일 + 오른쪽 정보 + 수정/삭제 버튼)
+// 조과 기록 1건을 보여주는 줄 (왼쪽 사진 썸네일 + 오른쪽 정보 + 수정/삭제 버튼). 목록에서 얇은 구분선으로 나뉨
 // 삭제는 실수 방지를 위해 한 번 더 확인합니다.
 
 import { useState } from "react";
@@ -39,10 +39,10 @@ export default function CatchCard({ item, showDate, onDelete }: Props) {
   }
 
   return (
-    <article className="flex flex-col gap-2 rounded-xl bg-white p-3 shadow-sm">
+    <article className="flex flex-col gap-2 py-3">
       <div className="flex gap-3">
         {/* 썸네일 */}
-        <div className="h-20 w-20 shrink-0 overflow-hidden rounded-lg bg-sky-100">
+        <div className="h-20 w-20 shrink-0 overflow-hidden rounded-md bg-sea-50">
           {item.photo_url ? (
             // eslint-disable-next-line @next/next/no-img-element -- Supabase 공개 URL을 그대로 표시
             <img
@@ -63,12 +63,12 @@ export default function CatchCard({ item, showDate, onDelete }: Props) {
               <span className="text-base font-bold">
                 {item.species_name}
                 {/* 여러 마리면 "갈치 ×15" */}
-                {item.count > 1 && <span className="ml-0.5 text-emerald-700"> ×{item.count}</span>}
+                {item.count > 1 && <span className="ml-0.5 text-sea-700 tabular-nums"> ×{item.count}</span>}
               </span>
               {/* 최대어 크기: "42cm" / "1.2kg" / 갈치 "4지" / 둘 다 있으면 "42cm · 1.2kg" (여러 마리면 "최대 42cm") */}
               {formatSize(item) && (
-                <span className="font-semibold text-sky-700">
-                  {item.count > 1 && <span className="text-xs font-normal text-slate-500">최대 </span>}
+                <span className="font-semibold text-sea-700 tabular-nums">
+                  {item.count > 1 && <span className="text-xs font-normal text-ink-500">최대 </span>}
                   {formatSize(item)}
                 </span>
               )}
@@ -76,10 +76,10 @@ export default function CatchCard({ item, showDate, onDelete }: Props) {
               {caughtInClosedSeason && seasonWarning && (
                 <span
                   title={seasonWarning.message}
-                  className={`self-center rounded-full px-1.5 py-0.5 text-[10px] font-semibold ${
+                  className={`self-center rounded-sm px-1.5 py-0.5 text-xs font-semibold ${
                     seasonWarning.level === "red"
-                      ? "bg-red-100 text-red-700"
-                      : "bg-yellow-100 text-yellow-800"
+                      ? "bg-danger-100 text-danger-700"
+                      : "bg-caution-100 text-caution-800"
                   }`}
                 >
                   ⚠️ {seasonWarning.level === "red" ? "금어기" : "금어기 확인"}
@@ -91,21 +91,21 @@ export default function CatchCard({ item, showDate, onDelete }: Props) {
               <div className="flex shrink-0 gap-1">
                 <Link
                   href={`/log/${item.id}/edit`}
-                  className="rounded-md px-2 py-1 text-xs text-slate-600 hover:bg-slate-100"
+                  className="rounded-md px-2 py-1 text-xs text-ink-600 hover:bg-ink-100"
                 >
                   ✏️ 수정
                 </Link>
                 <button
                   type="button"
                   onClick={() => setConfirming(true)}
-                  className="rounded-md px-2 py-1 text-xs text-rose-600 hover:bg-rose-50"
+                  className="rounded-md px-2 py-1 text-xs text-danger-600 hover:bg-danger-50"
                 >
                   🗑️ 삭제
                 </button>
               </div>
             )}
           </div>
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-ink-500 tabular-nums">
             {showDate && `${formatKstDate(caught)} `}
             {formatKstTime(caught)}
             {/* 낚시 방식 아이콘 (🚤 선상 / 🪨 갯바위 / 🧱 방파제 — 예전 기록은 없음) + 포인트 또는 선사 이름 */}
@@ -118,24 +118,24 @@ export default function CatchCard({ item, showDate, onDelete }: Props) {
             {formatPlace(item)}
           </p>
           {(item.rig || item.bait || item.rod) && (
-            <p className="mt-1 truncate text-xs text-slate-700">
+            <p className="mt-1 truncate text-xs text-ink-700">
               🎣 {[item.rig, item.bait, item.rod].filter(Boolean).join(" / ")}
             </p>
           )}
-          {item.memo && <p className="mt-0.5 line-clamp-2 text-xs text-slate-600">{item.memo}</p>}
+          {item.memo && <p className="mt-0.5 line-clamp-2 text-xs text-ink-600">{item.memo}</p>}
         </div>
       </div>
 
       {/* 삭제 확인 */}
       {confirming && (
-        <div className="flex items-center justify-between gap-2 rounded-lg bg-rose-50 p-2 text-sm text-rose-800">
+        <div className="flex items-center justify-between gap-2 border-l-4 border-danger-500 bg-danger-50 p-2 text-sm text-danger-800">
           <span>이 기록을 삭제할까요? 사진도 함께 지워져요.</span>
           <div className="flex shrink-0 gap-1">
             <button
               type="button"
               onClick={() => setConfirming(false)}
               disabled={deleting}
-              className="rounded-md bg-white px-3 py-1.5 text-xs font-semibold text-slate-700"
+              className="rounded-md bg-surface px-3 py-1.5 text-xs font-semibold text-ink-700"
             >
               취소
             </button>
@@ -143,14 +143,14 @@ export default function CatchCard({ item, showDate, onDelete }: Props) {
               type="button"
               onClick={handleDelete}
               disabled={deleting}
-              className="rounded-md bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white disabled:bg-slate-400"
+              className="rounded-md bg-danger-600 px-3 py-1.5 text-xs font-semibold text-white disabled:bg-ink-400"
             >
               {deleting ? "삭제 중…" : "삭제"}
             </button>
           </div>
         </div>
       )}
-      {error && <p className="text-xs text-rose-700">😥 {error}</p>}
+      {error && <p className="text-xs text-danger-700">😥 {error}</p>}
     </article>
   );
 }

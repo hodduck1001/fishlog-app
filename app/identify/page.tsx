@@ -11,13 +11,13 @@ export const metadata: Metadata = {
 
 export default function IdentifyPage() {
   return (
-    <div className="min-h-full flex-1 bg-sky-50 text-slate-900">
+    <div className="min-h-full flex-1 text-ink-900">
       <main className="mx-auto w-full max-w-md px-4 py-6">
-        <Link href="/" className="text-sm text-sky-700">
+        <Link href="/" className="text-sm text-sea-700">
           ← 홈으로
         </Link>
         <h1 className="mt-3 text-2xl font-bold">🎣 어종 판별하기</h1>
-        <p className="mt-1 text-sm text-slate-600">
+        <p className="mt-1 text-sm text-ink-600">
           잡은 물고기 사진을 올리면 AI가 어종을 알려주고, 금어기·금지체장·추천
           채비까지 안내해 드려요.
         </p>

@@ -13,13 +13,13 @@ export const metadata: Metadata = {
 
 export default function EditCatchPage({ params }: PageProps<"/log/[id]/edit">) {
   return (
-    <div className="min-h-full flex-1 bg-sky-50 text-slate-900">
+    <div className="min-h-full flex-1 text-ink-900">
       <main className="mx-auto w-full max-w-md px-4 py-6">
-        <Link href="/log" className="text-sm text-sky-700">
+        <Link href="/log" className="text-sm text-sea-700">
           ← 낚시 일지로
         </Link>
         <h1 className="mt-3 text-2xl font-bold">✏️ 기록 수정</h1>
-        <Suspense fallback={<p className="mt-10 text-center text-slate-500">불러오는 중…</p>}>
+        <Suspense fallback={<p className="mt-10 text-center text-ink-500">불러오는 중…</p>}>
           <EditLoader params={params} />
         </Suspense>
       </main>

@@ -97,14 +97,14 @@ export default function GearCombobox({ label, value, onChange, mine, recommended
       onMouseDown={(e) => e.preventDefault()}
       onClick={() => pick(opt)}
       className={`flex cursor-pointer items-center gap-2 px-3 py-2.5 text-sm ${
-        i === active ? "bg-sky-100" : "active:bg-sky-50"
+        i === active ? "bg-sea-100" : "active:bg-sea-50"
       }`}
     >
-      <span className="w-4 shrink-0 text-sky-700">{opt === value ? "✓" : ""}</span>
+      <span className="w-4 shrink-0 text-sea-700">{opt === value ? "✓" : ""}</span>
       <span className="min-w-0 flex-1 break-keep">{opt}</span>
       {/* 추천 항목 중 내 기록에도 있는 것 */}
       {i < recShown.length && usedByMe.has(normalize(opt)) && (
-        <span className="shrink-0 rounded bg-emerald-50 px-1.5 py-0.5 text-[11px] font-semibold text-emerald-700">
+        <span className="shrink-0 rounded bg-sea-50 px-1.5 py-0.5 text-xs font-semibold text-sea-700">
           내가 씀
         </span>
       )}
@@ -134,7 +134,7 @@ export default function GearCombobox({ label, value, onChange, mine, recommended
           onClick={() => !open && openList()}
           onKeyDown={onKeyDown}
           autoComplete="off"
-          className="w-full rounded-lg border border-slate-300 bg-white py-2.5 pr-16 pl-3 text-base text-slate-900"
+          className="w-full rounded-lg border border-ink-300 bg-surface py-2.5 pr-16 pl-3 text-base text-ink-900"
         />
         {/* 지우기 · 목록 열기/닫기 */}
         <div className="absolute inset-y-0 right-1 flex items-center">
@@ -147,7 +147,7 @@ export default function GearCombobox({ label, value, onChange, mine, recommended
                 inputRef.current?.focus();
                 openList();
               }}
-              className="flex h-9 w-7 items-center justify-center text-slate-400"
+              className="flex h-9 w-7 items-center justify-center text-ink-500"
             >
               ✕
             </button>
@@ -156,7 +156,7 @@ export default function GearCombobox({ label, value, onChange, mine, recommended
             type="button"
             aria-label={open ? "목록 닫기" : "목록 열기"}
             onClick={() => (open ? setOpen(false) : (inputRef.current?.focus(), openList()))}
-            className="flex h-9 w-8 items-center justify-center text-slate-500"
+            className="flex h-9 w-8 items-center justify-center text-ink-500"
           >
             {open ? "▴" : "▾"}
           </button>
@@ -168,11 +168,11 @@ export default function GearCombobox({ label, value, onChange, mine, recommended
           id={`${baseId}-list`}
           role="listbox"
           aria-label={`${label} 목록`}
-          className="absolute top-full right-0 left-0 z-30 mt-1 max-h-60 overflow-y-auto overscroll-contain rounded-lg border border-slate-200 bg-white shadow-lg"
+          className="absolute top-full right-0 left-0 z-30 mt-1 max-h-60 overflow-y-auto overscroll-contain rounded-lg border border-ink-200 bg-surface shadow-md"
         >
           {recShown.length > 0 && (
             <ul role="group" aria-label="추천">
-              <li role="presentation" className="sticky top-0 bg-sky-50 px-3 py-1.5 text-xs font-semibold text-sky-800">
+              <li role="presentation" className="sticky top-0 bg-sea-50 px-3 py-1.5 text-xs font-semibold text-sea-800">
                 추천
               </li>
               {recShown.map((opt, i) => option(opt, i))}
@@ -180,14 +180,14 @@ export default function GearCombobox({ label, value, onChange, mine, recommended
           )}
           {mineShown.length > 0 && (
             <ul role="group" aria-label="내가 쓴 것">
-              <li role="presentation" className="sticky top-0 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-800">
+              <li role="presentation" className="sticky top-0 bg-sea-50 px-3 py-1.5 text-xs font-semibold text-sea-800">
                 내가 쓴 것
               </li>
               {mineShown.map((opt, i) => option(opt, recShown.length + i))}
             </ul>
           )}
           {flat.length === 0 && (
-            <p className="px-3 py-3 text-xs text-slate-500">
+            <p className="px-3 py-3 text-xs text-ink-500">
               {q
                 ? "목록에 없는 값이에요. 이대로 저장하면 다음부터 '내가 쓴 것'에 나와요."
                 : (emptyText ?? "어종을 고르면 추천이 나와요. 직접 입력해도 돼요.")}

@@ -95,10 +95,10 @@ export default function IdentifyClient() {
 
       {/* ── 2. 미리보기 ── */}
       {status === "resizing" && (
-        <p className="text-center text-sm text-slate-500">사진을 준비하는 중…</p>
+        <p className="text-center text-sm text-ink-500">사진을 준비하는 중…</p>
       )}
       {image && (
-        <div className="overflow-hidden rounded-xl bg-white shadow-sm">
+        <div className="overflow-hidden rounded-md bg-ink-100">
           {/* eslint-disable-next-line @next/next/no-img-element -- 브라우저에서 만든 data URL이라 일반 img 사용 */}
           <img
             src={image.dataUrl}
@@ -114,11 +114,15 @@ export default function IdentifyClient() {
           type="button"
           onClick={handleAnalyze}
           disabled={isBusy}
-          className="flex h-12 items-center justify-center gap-2 rounded-xl bg-emerald-600 font-bold text-white active:bg-emerald-700 disabled:bg-slate-400"
+          className={`flex h-12 items-center justify-center gap-2 rounded-lg font-bold disabled:bg-ink-200 disabled:text-ink-500 ${
+            result
+              ? "border border-sea-500 bg-surface text-sea-800 active:bg-sea-50"
+              : "bg-coral-400 text-ink-950 active:bg-coral-500"
+          }`}
         >
           {status === "loading" ? (
             <>
-              <span className="h-5 w-5 animate-spin rounded-full border-2 border-white border-t-transparent" />
+              <span className="h-5 w-5 animate-spin rounded-full border-2 border-ink-900 border-t-transparent" />
               AI가 살펴보는 중…
             </>
           ) : (
@@ -129,7 +133,7 @@ export default function IdentifyClient() {
 
       {/* ── 4-a. 오류 안내 ── */}
       {status === "error" && errorMessage && (
-        <div className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800">
+        <div className="border-l-4 border-danger-500 bg-danger-50 p-4 text-sm text-danger-800">
           😥 {errorMessage}
         </div>
       )}
@@ -151,7 +155,7 @@ export default function IdentifyClient() {
         <button
           type="button"
           onClick={handleRecord}
-          className="flex h-12 items-center justify-center rounded-xl bg-sky-600 font-bold text-white active:bg-sky-700"
+          className="flex h-12 items-center justify-center rounded-lg bg-coral-400 font-bold text-ink-950 active:bg-coral-500"
         >
           📝 이 물고기 일지에 기록하기
         </button>

@@ -17,11 +17,11 @@ export function MonthlyTrendChart({ data }: { data: LogStats["monthlyTrend"] }) 
   return (
     <ResponsiveContainer width="100%" height={180}>
       <LineChart data={data} margin={{ top: 8, right: 12, left: -24, bottom: 0 }}>
-        <CartesianGrid strokeDasharray="3 3" vertical={false} />
-        <XAxis dataKey="label" tick={{ fontSize: 11 }} interval={0} tickFormatter={(l: string) => l.replace("월", "")} />
-        <YAxis allowDecimals={false} tick={{ fontSize: 12 }} />
+        <CartesianGrid stroke="#dfd8cd" vertical={false} />
+        <XAxis dataKey="label" tick={{ fontSize: 12, fill: "#5e6a78" }} interval={0} tickFormatter={(l: string) => l.replace("월", "")} />
+        <YAxis allowDecimals={false} tick={{ fontSize: 12, fill: "#5e6a78" }} />
         <Tooltip formatter={(v) => [`${v}마리`, "조과"]} />
-        <Line type="monotone" dataKey="count" stroke="#059669" strokeWidth={2} dot={{ r: 3 }} />
+        <Line type="monotone" dataKey="count" stroke="#128185" strokeWidth={2} dot={{ r: 3 }} />
       </LineChart>
     </ResponsiveContainer>
   );

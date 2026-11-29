@@ -42,7 +42,7 @@ export function TideHelpButton({ help, label }: { help: TideHelp; label: string 
       aria-expanded={help.open}
       aria-controls={help.popupId}
       aria-label={label}
-      className="-my-1 mx-0.5 inline-flex h-6 w-6 items-center justify-center rounded-full align-middle text-sm font-normal text-sky-700 hover:bg-sky-100"
+      className="-my-1 mx-0.5 inline-flex h-6 w-6 items-center justify-center rounded-full align-middle text-sm font-normal text-sea-700 hover:bg-sea-100"
     >
       ⓘ
     </button>
@@ -67,27 +67,27 @@ export function TideHelpPopup({
       id={help.popupId}
       role="dialog"
       aria-label="물때 설명"
-      className="absolute top-full left-0 z-20 mt-1 w-[min(18rem,calc(100vw-4rem))] rounded-lg border border-slate-200 bg-white p-3 text-xs leading-relaxed shadow-lg"
+      className="absolute top-full left-0 z-20 mt-1 w-[min(18rem,calc(100vw-4rem))] rounded-lg border border-ink-200 bg-surface p-3 text-xs leading-relaxed shadow-md"
     >
       <ul className="flex flex-col gap-2">
         {TIDE_INFO.map((t) => (
           <li
             key={t.kind}
-            className={t.kind === highlight ? "rounded-md bg-sky-50 p-1.5 ring-1 ring-sky-300" : "p-1.5"}
+            className={t.kind === highlight ? "rounded-md bg-sea-50 p-1.5 ring-1 ring-sea-300" : "p-1.5"}
           >
-            <b className="text-slate-800">
+            <b className="text-ink-800">
               {t.title}
-              {t.kind === highlight && <span className="ml-1 text-sky-700">← {highlightLabel}</span>}
+              {t.kind === highlight && <span className="ml-1 text-sea-700">← {highlightLabel}</span>}
             </b>
-            <p className="text-slate-600">{t.text}</p>
+            <p className="text-ink-600">{t.text}</p>
           </li>
         ))}
       </ul>
-      {footnote && <p className="mt-2 text-slate-500">{footnote}</p>}
+      {footnote && <p className="mt-2 text-ink-500">{footnote}</p>}
       <button
         type="button"
         onClick={() => help.setOpen(false)}
-        className="mt-2 w-full rounded-md bg-slate-100 py-1.5 font-semibold text-slate-700"
+        className="mt-2 w-full rounded-md bg-ink-100 py-1.5 font-semibold text-ink-700"
       >
         닫기
       </button>
@@ -107,7 +107,7 @@ export function InfoTip({ label, text, children }: { label: string; text: string
           id={help.popupId}
           role="dialog"
           aria-label={label}
-          className="absolute top-full left-0 z-20 mt-1 w-[min(16rem,calc(100vw-4rem))] rounded-lg border border-slate-200 bg-white p-3 text-xs leading-relaxed text-slate-700 shadow-lg"
+          className="absolute top-full left-0 z-20 mt-1 w-[min(16rem,calc(100vw-4rem))] rounded-lg border border-ink-200 bg-surface p-3 text-xs leading-relaxed text-ink-700 shadow-md"
         >
           {text}
         </p>
@@ -121,11 +121,11 @@ export default function TideInfo({ tide }: { tide: string | null }) {
   const { boxRef, help } = useTideHelp();
   return (
     <div ref={boxRef} className="relative">
-      <dt className="inline font-semibold text-slate-700">
+      <dt className="inline font-semibold text-ink-700">
         🌊 물때
         <TideHelpButton help={help} label="물때 설명 보기" />
       </dt>
-      <dd className="inline text-slate-800">{tideLabel(tide) ?? "-"}</dd>
+      <dd className="inline text-ink-800">{tideLabel(tide) ?? "-"}</dd>
       <TideHelpPopup help={help} highlight={getTideKind(tide)} />
     </div>
   );

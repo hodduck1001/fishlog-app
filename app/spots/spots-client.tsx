@@ -242,17 +242,17 @@ export default function SpotsClient() {
             type="button"
             onClick={resetChat}
             disabled={busy}
-            className="self-end rounded-full border border-slate-300 bg-white px-3 py-1 text-xs text-slate-600 disabled:opacity-50"
+            className="self-end rounded-md border border-ink-300 bg-surface px-3 py-1 text-xs text-ink-600 disabled:opacity-50"
           >
             ↺ 새로 묻기
           </button>
           {turns.map((t, i) => (
             <p
               key={i}
-              className={`max-w-[85%] rounded-2xl px-3.5 py-2 text-sm ${
+              className={`max-w-[85%] text-sm ${
                 t.role === "user"
-                  ? "self-end bg-sky-600 text-white"
-                  : "self-start bg-white text-slate-800 shadow-sm"
+                  ? "self-end rounded-lg bg-sea-100 px-3.5 py-2 text-sea-950"
+                  : "self-start py-1 text-ink-800"
               }`}
             >
               {t.text}
@@ -263,27 +263,27 @@ export default function SpotsClient() {
 
       {/* 진행 상태 */}
       {busy && (
-        <p className="flex items-center gap-2 text-sm text-slate-600">
-          <span className="h-4 w-4 shrink-0 animate-spin rounded-full border-2 border-sky-600 border-t-transparent" />
+        <p className="flex items-center gap-2 text-sm text-ink-600">
+          <span className="h-4 w-4 shrink-0 animate-spin rounded-full border-2 border-sea-600 border-t-transparent" />
           {PHASE_TEXT[phase]}
         </p>
       )}
       {error && (
-        <p className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-800">😥 {error}</p>
+        <p className="border-l-4 border-danger-500 bg-danger-50 p-3 text-sm text-danger-800">😥 {error}</p>
       )}
 
       {/* 위치 거부·실패 → 직접 입력 */}
       {phase === "need-location" && (
-        <form onSubmit={submitManualLocation} className="flex flex-col gap-2 rounded-xl border border-amber-200 bg-amber-50 p-3">
-          <p className="text-sm text-amber-900">📍 {locationMessage}</p>
+        <form onSubmit={submitManualLocation} className="flex flex-col gap-2 border-l-4 border-caution-500 bg-caution-50 p-3">
+          <p className="text-sm text-caution-900">📍 {locationMessage}</p>
           <div className="flex gap-2">
             <input
               value={manualPlace}
               onChange={(e) => setManualPlace(e.target.value)}
               placeholder="예: 태안, 여수, 부산 기장"
-              className="min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-base"
+              className="min-w-0 flex-1 rounded-lg border border-ink-300 bg-surface px-3 py-2 text-base"
             />
-            <button type="submit" className="shrink-0 rounded-lg bg-amber-600 px-4 font-semibold text-white">
+            <button type="submit" className="shrink-0 rounded-lg bg-coral-400 px-4 font-semibold text-ink-950 active:bg-coral-500">
               찾기
             </button>
           </div>
@@ -299,7 +299,7 @@ export default function SpotsClient() {
               type="button"
               disabled={busy}
               onClick={() => ask(ex)}
-              className="rounded-full border border-sky-200 bg-white px-3 py-1.5 text-xs text-sky-800 disabled:opacity-50"
+              className="rounded-md border border-sea-200 bg-surface px-3 py-1.5 text-xs text-sea-800 disabled:opacity-50"
             >
               {ex}
             </button>
@@ -316,18 +316,18 @@ export default function SpotsClient() {
             value={input}
             onChange={(e) => setInput(e.target.value)}
             placeholder="예: 우럭 잡고 싶은데 이번 주 가까운 포인트 추천해줘"
-            className="min-w-0 flex-1 rounded-xl border border-slate-300 bg-white px-3 py-3 text-base"
+            className="min-w-0 flex-1 rounded-lg border border-ink-300 bg-surface px-3 py-3 text-base"
             disabled={busy}
           />
           <button
             type="submit"
             disabled={busy || !input.trim()}
-            className="shrink-0 rounded-xl bg-sky-600 px-4 font-bold text-white disabled:bg-slate-400"
+            className="shrink-0 rounded-lg bg-coral-400 px-4 font-bold text-ink-950 active:bg-coral-500 disabled:bg-ink-200 disabled:text-ink-500"
           >
             보내기
           </button>
         </form>
-        <p className="text-xs text-slate-500">
+        <p className="text-xs text-ink-500">
           📊 낚시지수 지원 어종: {INDEX_FISH_NAMES.join(", ")}
           <span className="block">
             그 밖의 바다 어종은 시즌·물때로 출항지(선상) 또는 연안 후보(갯바위·방파제)와 날짜를 추천해요.
@@ -353,7 +353,7 @@ export default function SpotsClient() {
         />
       )}
 
-      <div className="flex flex-col gap-1 text-center text-xs text-slate-500">
+      <div className="flex flex-col gap-1 text-center text-xs text-ink-500">
         <p>출항지·어종 정보는 참고용이며 실제 출조 어종은 선사에 확인하세요</p>
         <p>
           데이터 출처: 국립해양조사원 바다낚시지수 (공공데이터포털) · 조석: 국립해양조사원 조석예보(공공데이터포털) ·
@@ -395,7 +395,7 @@ function ResultView({
     return (
       <div className="flex flex-col gap-2">
         <SeasonWarningBox warning={result.warning} />
-        <p className="text-sm text-slate-600">
+        <p className="text-sm text-ink-600">
           요청한 기간은 {result.speciesName} 금어기라서 포인트를 추천하지 않아요. 금어기가 끝난 뒤에 다시 찾아 주세요.
         </p>
       </div>
@@ -403,7 +403,7 @@ function ResultView({
   }
   if (result.status === "nodata" || result.status === "error") {
     return (
-      <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+      <div className="border-l-4 border-caution-500 bg-caution-50 p-4 text-sm text-caution-900">
         {result.status === "nodata" ? "🔍" : "😥"} {result.message}
       </div>
     );
@@ -414,10 +414,10 @@ function ResultView({
       <AiBadge>AI가 생성한 추천이에요. 출조 전 기상특보와 선사 공지를 꼭 확인하세요</AiBadge>
       <SeasonWarningBox warning={result.seasonNotice} />
       {result.notices.map((n) => (
-        <p key={n} className="rounded-lg bg-slate-100 p-2.5 text-xs text-slate-600">ℹ️ {n}</p>
+        <p key={n} className="text-xs text-ink-600">ℹ️ {n}</p>
       ))}
       {result.aiFailed && (
-        <p className="rounded-lg bg-slate-100 p-2.5 text-xs text-slate-600">
+        <p className="text-xs text-ink-600">
           ℹ️ AI 공략법을 불러오지 못해 낚시지수 데이터만 보여 드려요.
         </p>
       )}
@@ -432,7 +432,7 @@ function ResultView({
           showFish={result.anySpecies}
         />
       ))}
-      <p className="text-xs text-slate-500">
+      <p className="text-xs text-ink-500">
         ※ 순위는{" "}
         {result.spots.some((s) => s.drive?.status === "ok" || s.drive?.status === "island")
           ? "낚시지수와 걸리는 시간으로(지수 한 단계 = 1시간, 섬은 차 + 배 추정)"
@@ -462,11 +462,11 @@ function NoneWithinView({
   const retry = result.retryLimits;
   return (
     <section className="flex flex-col gap-3">
-      <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+      <div className="border-l-4 border-caution-500 bg-caution-50 p-4 text-sm text-caution-900">
         🔍 {result.message}
       </div>
       {result.notices.map((n) => (
-        <p key={n} className="rounded-lg bg-slate-100 p-2.5 text-xs text-slate-600">ℹ️ {n}</p>
+        <p key={n} className="text-xs text-ink-600">ℹ️ {n}</p>
       ))}
 
       {/* 버튼 2개 */}
@@ -476,7 +476,7 @@ function NoneWithinView({
             type="button"
             disabled={busy}
             onClick={() => onRetryLimits(retry)}
-            className="flex-1 rounded-xl bg-sky-600 px-4 py-3 text-sm font-bold text-white disabled:bg-slate-400"
+            className="flex-1 rounded-lg border border-sea-500 bg-surface px-4 py-3 text-sm font-bold text-sea-800 active:bg-sea-50 disabled:opacity-50"
           >
             🔁 {formatLimit({ minutes: retry.maxTravelMinutes, km: retry.maxDistanceKm })}로 늘려서 다시 찾기
           </button>
@@ -486,7 +486,7 @@ function NoneWithinView({
             type="button"
             disabled={busy}
             onClick={onOtherFish}
-            className="flex-1 rounded-xl border border-sky-600 bg-white px-4 py-3 text-sm font-bold text-sky-700 disabled:opacity-50"
+            className="flex-1 rounded-lg border border-sea-600 bg-surface px-4 py-3 text-sm font-bold text-sea-700 disabled:opacity-50"
           >
             🐟 다른 어종 추천 보기
           </button>
@@ -496,12 +496,12 @@ function NoneWithinView({
       {/* 대안 A */}
       {result.nearest && (
         <div className="flex flex-col gap-2">
-          <h3 className="text-sm font-bold text-slate-800">
+          <h3 className="text-sm font-bold text-ink-800">
             대안 A · 조건은 넘지만 가장 빨리 갈 수 있는 {result.speciesName} 포인트
           </h3>
           <AiBadge>AI가 생성한 설명이에요. 출조 전 기상특보와 선사 공지를 꼭 확인하세요</AiBadge>
           {result.aiFailed && (
-            <p className="rounded-lg bg-slate-100 p-2.5 text-xs text-slate-600">
+            <p className="text-xs text-ink-600">
               ℹ️ AI 설명을 불러오지 못해 낚시지수 데이터만 보여 드려요.
             </p>
           )}
@@ -510,21 +510,21 @@ function NoneWithinView({
       )}
 
       {/* 대안 B */}
-      <div className="flex flex-col gap-2 rounded-xl bg-white p-4 shadow-sm">
-        <h3 className="text-sm font-bold text-slate-800">
+      <div className="flex flex-col gap-2 border-t border-ink-200 pt-4">
+        <h3 className="text-sm font-bold text-ink-800">
           대안 B · {result.limitText}로 갈 수 있는 곳에서 지금 지수가 좋은 다른 어종
         </h3>
         {result.otherFish.length === 0 ? (
-          <p className="text-sm text-slate-600">이 조건 안에서는 다른 어종도 낚시지수 예보가 없어요.</p>
+          <p className="text-sm text-ink-600">이 조건 안에서는 다른 어종도 낚시지수 예보가 없어요.</p>
         ) : (
-          <ul className="flex flex-col divide-y divide-slate-100">
+          <ul className="flex flex-col divide-y divide-ink-200">
             {result.otherFish.map((f) => (
               <li key={`${f.fishName}-${f.pointName}`} className="flex flex-col gap-1 py-2 text-sm">
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-bold">🎯 {f.fishName} · {f.pointName}</span>
                   <GradeBadge grade={f.grade} level={f.gradeLevel} />
                 </div>
-                <span className="text-slate-600">
+                <span className="text-ink-600">
                   {formatDateKeyShort(f.date)} {f.session}
                   {f.travelMinutes !== null &&
                     ` · 차로 ${f.travelEstimated ? "약 " : ""}${formatDuration(f.travelMinutes)}`}

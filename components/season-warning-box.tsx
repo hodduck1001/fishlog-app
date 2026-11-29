@@ -8,11 +8,11 @@ export default function SeasonWarningBox({ warning }: { warning: SeasonWarning |
 
   const style =
     warning.level === "red"
-      ? "border-red-300 bg-red-50 text-red-800"
-      : "border-yellow-300 bg-yellow-50 text-yellow-900";
+      ? "border-danger-500 bg-danger-50 text-danger-800"
+      : "border-caution-500 bg-caution-50 text-caution-900";
 
   return (
-    <div className={`rounded-lg border p-3 text-sm ${style}`}>
+    <div className={`border-l-4 p-3 text-sm ${style}`}>
       <p className="font-bold">
         {warning.level === "red" ? "🚫" : "⚠️"} {warning.message}
       </p>

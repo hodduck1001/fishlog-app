@@ -17,7 +17,7 @@ export default function PhotoPicker({ onSelect, disabled }: Props) {
   return (
     <div className="grid grid-cols-2 gap-2">
       {/* capture="environment" → 휴대폰에서 후면 카메라가 바로 열림 */}
-      <label className="flex h-12 cursor-pointer items-center justify-center rounded-xl bg-sky-600 font-semibold text-white active:bg-sky-700 has-[:disabled]:opacity-50">
+      <label className="flex h-12 cursor-pointer items-center justify-center rounded-lg border border-sea-500 bg-sea-100 font-semibold text-sea-900 active:bg-sea-200 has-[:disabled]:opacity-50">
         📷 카메라로 찍기
         <input
           type="file"
@@ -28,7 +28,7 @@ export default function PhotoPicker({ onSelect, disabled }: Props) {
           disabled={disabled}
         />
       </label>
-      <label className="flex h-12 cursor-pointer items-center justify-center rounded-xl border border-sky-600 bg-white font-semibold text-sky-700 active:bg-sky-50 has-[:disabled]:opacity-50">
+      <label className="flex h-12 cursor-pointer items-center justify-center rounded-lg border border-sea-500 bg-surface font-semibold text-sea-800 active:bg-sea-50 has-[:disabled]:opacity-50">
         🖼️ 앨범에서 고르기
         <input
           type="file"

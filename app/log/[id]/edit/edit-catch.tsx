@@ -39,13 +39,13 @@ export default function EditCatch({ id }: { id: string }) {
   }, [id]);
 
   if (state.status === "loading") {
-    return <p className="mt-10 text-center text-slate-500">불러오는 중…</p>;
+    return <p className="mt-10 text-center text-ink-500">불러오는 중…</p>;
   }
   if (state.status === "notfound") {
     return (
-      <div className="mt-6 rounded-xl bg-white p-4 text-sm text-slate-700 shadow-sm">
+      <div className="mt-6 text-sm text-ink-700">
         기록을 찾을 수 없어요. 이미 삭제됐을 수 있어요.{" "}
-        <Link href="/log" className="text-sky-700 underline">
+        <Link href="/log" className="text-sea-700 underline">
           일지로 돌아가기
         </Link>
       </div>
@@ -53,7 +53,7 @@ export default function EditCatch({ id }: { id: string }) {
   }
   if (state.status === "error") {
     return (
-      <div className="mt-6 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800">
+      <div className="mt-6 border-l-4 border-danger-500 bg-danger-50 p-4 text-sm text-danger-800">
         😥 {state.message}
       </div>
     );

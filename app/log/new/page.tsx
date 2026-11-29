@@ -12,17 +12,17 @@ export const metadata: Metadata = {
 
 export default function NewCatchPage() {
   return (
-    <div className="min-h-full flex-1 bg-sky-50 text-slate-900">
+    <div className="min-h-full flex-1 text-ink-900">
       <main className="mx-auto w-full max-w-md px-4 py-6">
-        <Link href="/log" className="text-sm text-sky-700">
+        <Link href="/log" className="text-sm text-sea-700">
           ← 낚시 일지로
         </Link>
         <h1 className="mt-3 text-2xl font-bold">📝 조과 기록하기</h1>
-        <p className="mt-1 text-sm text-slate-600">
+        <p className="mt-1 text-sm text-ink-600">
           사진을 올리면 어종·날짜·위치를 자동으로 채워 드려요.
         </p>
         {/* 주소의 ?h= 와 브라우저 저장소를 읽는 부분은 브라우저에서만 그림 */}
-        <Suspense fallback={<p className="mt-5 text-sm text-slate-500">기록 폼을 준비하는 중…</p>}>
+        <Suspense fallback={<p className="mt-5 text-sm text-ink-500">기록 폼을 준비하는 중…</p>}>
           <NewCatchForm />
         </Suspense>
       </main>

@@ -62,7 +62,7 @@ function makeMarker(text: string, color: string, title: string): HTMLElement {
   el.title = title;
   el.textContent = text;
   el.style.cssText = `min-width:28px;height:28px;padding:0 6px;border-radius:14px;background:${color};
-    color:#fff;font:bold 13px/28px sans-serif;text-align:center;border:2px solid #fff;
+    color:#fff;font:700 13px/28px "Pretendard Variable",Pretendard,sans-serif;font-variant-numeric:tabular-nums;text-align:center;border:2px solid #fff;
     box-shadow:0 1px 4px rgba(0,0,0,.4);white-space:nowrap;`;
   return el;
 }
@@ -100,7 +100,7 @@ export default function KakaoMap({
             new maps.CustomOverlay({
               map,
               position: pos,
-              content: makeMarker(String(s.rank), "#0284c7", s.pointName),
+              content: makeMarker(String(s.rank), "#128185", s.pointName),
               yAnchor: 0.5,
               zIndex: 3,
             }),
@@ -113,7 +113,7 @@ export default function KakaoMap({
             new maps.CustomOverlay({
               map,
               position: pos,
-              content: makeMarker(me.source === "gps" ? "내 위치" : me.label, "#e11d48", me.label),
+              content: makeMarker(me.source === "gps" ? "내 위치" : me.label, "#3d4c5b", me.label),
               yAnchor: 0.5,
               zIndex: 4,
             }),
@@ -133,9 +133,9 @@ export default function KakaoMap({
 
   if (error) {
     return (
-      <div className="rounded-xl bg-slate-100 p-4 text-center text-sm text-slate-600">
+      <div className="rounded-md border border-ink-200 p-4 text-center text-sm text-ink-600">
         🗺️ 지도를 불러오지 못했어요.
-        <span className="mt-1 block text-xs text-slate-500">
+        <span className="mt-1 block text-xs text-ink-500">
           카카오 개발자 콘솔에 이 사이트 주소(예: http://localhost:3000)가 등록돼 있는지 확인해 주세요.
         </span>
       </div>
@@ -143,11 +143,11 @@ export default function KakaoMap({
   }
 
   return (
-    <div className="overflow-hidden rounded-xl shadow-sm">
-      <div ref={containerRef} className="h-72 w-full bg-slate-100" />
-      <p className="bg-white px-3 py-1.5 text-xs text-slate-500">
-        <span className="font-semibold text-rose-600">●</span> {me?.label ?? "내 위치"} ·{" "}
-        <span className="font-semibold text-sky-600">①②③</span> {label}
+    <div className="overflow-hidden rounded-md border border-ink-200">
+      <div ref={containerRef} className="h-72 w-full bg-ink-100" />
+      <p className="border-t border-ink-200 bg-surface px-3 py-1.5 text-xs text-ink-500">
+        <span className="font-semibold text-ink-700">●</span> {me?.label ?? "내 위치"} ·{" "}
+        <span className="font-semibold text-sea-600">①②③</span> {label}
       </p>
     </div>
   );

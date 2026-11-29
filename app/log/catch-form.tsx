@@ -467,7 +467,7 @@ function CatchForm({
         className={inputClass}
       />
       {isUndersized && minSize && (
-        <p className="rounded-lg border border-red-300 bg-red-50 p-3 text-sm font-semibold text-red-800">
+        <p className="border-l-4 border-caution-500 bg-caution-50 p-3 text-sm font-semibold text-caution-900">
           🚫 방류 대상이에요! {withTopic(species?.name_ko ?? "")} {minSize.measure}{" "}
           {minSize.value}
           {minSize.unit} 이하는 잡으면 안 돼요.
@@ -497,7 +497,7 @@ function CatchForm({
               aria-pressed={picked}
               onClick={() => setFingerText(String(v))}
               className={`h-10 rounded-lg border text-sm font-semibold ${
-                picked ? "border-sky-600 bg-sky-600 text-white" : "border-slate-300 bg-white text-slate-700"
+                picked ? "border-sea-600 bg-sea-100 font-semibold text-sea-900" : "border-ink-300 bg-surface text-ink-700"
               }`}
             >
               {formatFinger(v)}
@@ -518,10 +518,10 @@ function CatchForm({
           aria-label="크기(지) 직접 입력"
           className={`${inputClass} flex-1`}
         />
-        <span className="text-sm text-slate-600">지</span>
+        <span className="text-sm text-ink-600">지</span>
       </div>
       {minSize && (
-        <p className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
+        <p className="border-l-4 border-caution-500 bg-caution-50 p-3 text-sm text-caution-900">
           ⚠️ 법정 기준은 {minSize.measure} {minSize.value}
           {minSize.unit}예요. 작은 갈치(풀치)는 방류해 주세요.
         </p>
@@ -547,13 +547,13 @@ function CatchForm({
   );
 
   return (
-    <form onSubmit={handleSave} className="mt-5 flex flex-col gap-5">
+    <form onSubmit={handleSave} className="mt-5 flex flex-col gap-4">
       {/* ── 사진 ── */}
       <Section title="📷 사진">
         <PhotoPicker onSelect={handlePhoto} disabled={saving} />
-        {photoBusy && <p className="text-sm text-slate-500">사진을 준비하는 중…</p>}
+        {photoBusy && <p className="text-sm text-ink-500">사진을 준비하는 중…</p>}
         {(image || savedPhotoUrl) && (
-          <div className="overflow-hidden rounded-xl bg-white shadow-sm">
+          <div className="overflow-hidden rounded-md bg-ink-100">
             {/* eslint-disable-next-line @next/next/no-img-element -- data URL 또는 Supabase 공개 URL */}
             <img
               src={image ? image.dataUrl : savedPhotoUrl!}
@@ -563,25 +563,25 @@ function CatchForm({
           </div>
         )}
         {fromIdentify && (
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-ink-500">
             🔍 어종 판별 화면에서 넘겨받은 사진이에요. AI 판별은 다시 하지 않아요.
           </p>
         )}
         {isEdit && !image && savedPhotoUrl && (
-          <p className="text-xs text-slate-500">사진을 바꾸려면 위 버튼으로 새 사진을 골라 주세요.</p>
+          <p className="text-xs text-ink-500">사진을 바꾸려면 위 버튼으로 새 사진을 골라 주세요.</p>
         )}
       </Section>
 
       {/* ── 어종 ── */}
       <Section title="🐟 어종">
         {ai.status === "loading" && (
-          <p className="flex items-center gap-2 text-sm text-slate-600">
-            <span className="h-4 w-4 animate-spin rounded-full border-2 border-sky-600 border-t-transparent" />
+          <p className="flex items-center gap-2 text-sm text-ink-600">
+            <span className="h-4 w-4 animate-spin rounded-full border-2 border-sea-600 border-t-transparent" />
             AI가 어종을 살펴보는 중…
           </p>
         )}
         {ai.status === "error" && (
-          <p className="rounded-lg bg-rose-50 p-3 text-sm text-rose-800">
+          <p className="border-l-4 border-danger-500 bg-danger-50 p-3 text-sm text-danger-800">
             😥 {ai.message} 아래에서 직접 골라 주세요.
           </p>
         )}
@@ -619,7 +619,7 @@ function CatchForm({
           <button
             type="button"
             onClick={() => setCaughtAt(toDatetimeLocalValue(new Date()))}
-            className="shrink-0 rounded-lg border border-slate-300 bg-white px-3 text-sm"
+            className="shrink-0 rounded-lg border border-ink-300 bg-surface px-3 text-sm"
           >
             지금
           </button>
@@ -628,10 +628,10 @@ function CatchForm({
         {dateSource === "missing" && <Hint>사진에 날짜 정보가 없어요. 직접 입력해 주세요.</Hint>}
         {/* 금어기 상시 안내 (어종만 정해지면 날짜와 상관없이 표시) */}
         {closedNotice && (
-          <div className="text-xs text-slate-500">
+          <div className="text-xs text-ink-500">
             <p>{closedNotice.text}</p>
             {closedNotice.note && !inPeriodWarning && (
-              <p className="mt-0.5 text-[11px] text-slate-400">※ {closedNotice.note}</p>
+              <p className="mt-0.5 text-xs text-ink-500">※ {closedNotice.note}</p>
             )}
           </div>
         )}
@@ -649,7 +649,7 @@ function CatchForm({
               aria-pressed={fishingType === t}
               onClick={() => setFishingType((cur) => (cur === t ? null : t))}
               className={`h-11 rounded-lg border text-sm font-semibold ${
-                fishingType === t ? "border-sky-600 bg-sky-600 text-white" : "border-slate-300 bg-white text-slate-700"
+                fishingType === t ? "border-sea-600 bg-sea-100 font-semibold text-sea-900" : "border-ink-300 bg-surface text-ink-700"
               }`}
             >
               {FISHING_TYPE_ICON[t]} {t}
@@ -679,7 +679,7 @@ function CatchForm({
             onChange={(e) => setPlace((p) => ({ ...p, city: e.target.value }))}
             disabled={!place.province}
             aria-label="시·군·구"
-            className={`${inputClass} disabled:bg-slate-100 disabled:text-slate-400`}
+            className={`${inputClass} disabled:bg-ink-100 disabled:text-ink-500`}
           >
             <option value="">시·군·구</option>
             {cityOptions.map((name) => (
@@ -707,7 +707,7 @@ function CatchForm({
             onChange={(e) => setPlace((p) => ({ ...p, spot: e.target.value }))}
             placeholder="포인트 (예: 비응항, 외연도 남쪽 여)"
             aria-label="포인트"
-            className={`${inputClass} ${askSpot ? "border-amber-400 ring-2 ring-amber-200" : ""}`}
+            className={`${inputClass} ${askSpot ? "border-caution-400 ring-2 ring-caution-200" : ""}`}
           />
         )}
         {regionStatus === "loading" && <Hint>사진의 GPS로 시·도/시·군·구를 찾는 중…</Hint>}
@@ -732,7 +732,7 @@ function CatchForm({
             onClick={() => changeCount(String(Math.max(1, (Number.isFinite(countNum) ? Math.round(countNum) : 1) - 1)))}
             disabled={countNum <= 1}
             aria-label="한 마리 빼기"
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-slate-300 bg-white text-xl font-bold text-slate-700 disabled:opacity-40"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-ink-300 bg-surface text-xl font-bold text-ink-700 disabled:opacity-40"
           >
             −
           </button>
@@ -744,25 +744,25 @@ function CatchForm({
             value={countText}
             onChange={(e) => changeCount(e.target.value)}
             aria-label="마릿수"
-            className="h-11 w-20 rounded-lg border border-slate-300 bg-white text-center text-lg font-bold text-slate-900"
+            className="h-11 w-20 rounded-lg border border-ink-300 bg-surface text-center text-lg font-bold text-ink-900"
           />
           <button
             type="button"
             onClick={() => changeCount(String((Number.isFinite(countNum) ? Math.round(countNum) : 0) + 1))}
             aria-label="한 마리 더하기"
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-slate-300 bg-white text-xl font-bold text-slate-700"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-ink-300 bg-surface text-xl font-bold text-ink-700"
           >
             +
           </button>
-          <span className="text-sm whitespace-nowrap text-slate-600">마리</span>
+          <span className="text-sm whitespace-nowrap text-ink-600">마리</span>
         </div>
         {countFromAi && (
-          <span className="self-start rounded-full bg-violet-100 px-2.5 py-1 text-xs font-semibold text-violet-800">
+          <span className="self-start rounded-sm border border-sea-300 bg-sea-50 px-2 py-0.5 text-xs font-semibold text-sea-800">
             🤖 AI 추정 · 수정 가능
           </span>
         )}
         {countNotice && (
-          <p className="rounded-lg border border-amber-300 bg-amber-50 p-2.5 text-sm text-amber-900">⚠️ {countNotice}</p>
+          <p className="border-l-4 border-caution-500 bg-caution-50 p-2.5 text-sm text-caution-900">⚠️ {countNotice}</p>
         )}
         {ai.status === "loading" && !initial && <Hint>AI가 사진 속 마릿수도 세는 중…</Hint>}
       </Section>
@@ -777,7 +777,7 @@ function CatchForm({
         <button
           type="button"
           onClick={() => setSecondaryOpen(true)}
-          className="self-start text-sm text-sky-700"
+          className="self-start text-sm text-sea-700"
         >
           + 최대어 {secondaryMeasure === "weight" ? `무게(${weightUnit})` : "길이(cm)"}도 입력하기
         </button>
@@ -829,7 +829,7 @@ function CatchForm({
       </Section>
 
       {saveError && (
-        <p className="rounded-lg border border-rose-200 bg-rose-50 p-3 text-sm text-rose-800">
+        <p className="border-l-4 border-danger-500 bg-danger-50 p-3 text-sm text-danger-800">
           😥 {saveError}
         </p>
       )}
@@ -837,11 +837,11 @@ function CatchForm({
       <button
         type="submit"
         disabled={saving || photoBusy}
-        className="flex h-14 items-center justify-center gap-2 rounded-xl bg-emerald-600 text-lg font-bold text-white active:bg-emerald-700 disabled:bg-slate-400"
+        className="flex h-14 items-center justify-center gap-2 rounded-lg bg-coral-400 text-lg font-bold text-ink-950 active:bg-coral-500 disabled:bg-ink-200 disabled:text-ink-500"
       >
         {saving ? (
           <>
-            <span className="h-5 w-5 animate-spin rounded-full border-2 border-white border-t-transparent" />
+            <span className="h-5 w-5 animate-spin rounded-full border-2 border-ink-900 border-t-transparent" />
             저장하는 중…
           </>
         ) : (
@@ -873,17 +873,17 @@ function convertWeightText(text: string, from: WeightUnit, to: WeightUnit): stri
 
 
 const inputClass =
-  "w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-base text-slate-900";
+  "w-full rounded-lg border border-ink-300 bg-surface px-3 py-2.5 text-base text-ink-900";
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="flex flex-col gap-2">
-      <h2 className="font-semibold text-slate-800">{title}</h2>
+    <section className="flex flex-col gap-2 border-t border-ink-200 pt-4">
+      <h2 className="font-semibold text-ink-800">{title}</h2>
       {children}
     </section>
   );
 }
 
 function Hint({ children }: { children: React.ReactNode }) {
-  return <p className="text-xs text-slate-500">{children}</p>;
+  return <p className="text-xs text-ink-500">{children}</p>;
 }

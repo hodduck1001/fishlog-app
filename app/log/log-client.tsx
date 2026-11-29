@@ -136,8 +136,8 @@ export default function LogClient() {
 
   if (state.status === "loading") {
     return (
-      <p className="mt-10 flex items-center justify-center gap-2 text-slate-500">
-        <span className="h-5 w-5 animate-spin rounded-full border-2 border-sky-600 border-t-transparent" />
+      <p className="mt-10 flex items-center justify-center gap-2 text-ink-500">
+        <span className="h-5 w-5 animate-spin rounded-full border-2 border-sea-600 border-t-transparent" />
         일지를 불러오는 중…
       </p>
     );
@@ -145,7 +145,7 @@ export default function LogClient() {
 
   if (state.status === "error") {
     return (
-      <div className="mt-6 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800">
+      <div className="mt-6 border-l-4 border-danger-500 bg-danger-50 p-4 text-sm text-danger-800">
         😥 {state.message}
       </div>
     );
@@ -154,10 +154,10 @@ export default function LogClient() {
   const catches = state.catches;
   if (catches.length === 0) {
     return (
-      <div className="mt-10 flex flex-col items-center gap-3 text-center text-slate-600">
+      <div className="mt-10 flex flex-col items-center gap-3 text-center text-ink-600">
         <div className="text-5xl">🎣</div>
         <p>아직 기록이 없어요.<br />첫 조과를 기록해 보세요!</p>
-        <Link href="/log/new" className="rounded-xl bg-sky-600 px-5 py-3 font-bold text-white">
+        <Link href="/log/new" className="rounded-lg bg-coral-400 px-5 py-3 font-bold text-ink-950 active:bg-coral-500">
           첫 기록 남기기
         </Link>
       </div>
@@ -168,12 +168,12 @@ export default function LogClient() {
     <div className="mt-5 flex flex-col gap-6">
       {/* ── 기간 고르기 ── */}
       <div className="flex items-center gap-2">
-        <span className="text-sm font-semibold text-slate-700">📅 기간</span>
+        <span className="text-sm font-semibold text-ink-700">📅 기간</span>
         <select
           value={year}
           onChange={(e) => setPicked({ year: Number(e.target.value), month })}
           aria-label="연도"
-          className="rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-sm"
+          className="rounded-lg border border-ink-300 bg-surface px-2 py-1.5 text-sm"
         >
           {years.map((y) => (
             <option key={y} value={y}>
@@ -185,7 +185,7 @@ export default function LogClient() {
           value={month}
           onChange={(e) => setPicked({ year, month: Number(e.target.value) })}
           aria-label="월"
-          className="rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-sm"
+          className="rounded-lg border border-ink-300 bg-surface px-2 py-1.5 text-sm"
         >
           {Array.from({ length: 12 }, (_, i) => i + 1).map((m) => (
             <option key={m} value={m}>
@@ -207,15 +207,15 @@ export default function LogClient() {
       />
 
       {/* ── 기록 목록 ── */}
-      <section ref={listRef} className="flex scroll-mt-4 flex-col gap-3">
+      <section ref={listRef} className="flex scroll-mt-4 flex-col gap-3 border-t border-ink-200 pt-5">
         <h2 className="text-lg font-bold">기록 모아보기 ({listed.length}건)</h2>
         {spotFilter && (
-          <p className="flex items-center justify-between gap-2 rounded-lg bg-sky-100 px-3 py-2 text-sm text-sky-900">
+          <p className="flex items-center justify-between gap-2 rounded-md bg-sea-50 px-3 py-2 text-sm text-sea-900">
             <span>📍 {spotFilter.label} 기록만 보는 중</span>
             <button
               type="button"
               onClick={() => setSpotFilter(null)}
-              className="shrink-0 rounded-md bg-white px-2 py-1 text-xs font-semibold text-sky-700"
+              className="shrink-0 rounded-md border border-sea-300 bg-surface px-2 py-1 text-xs font-semibold text-sea-800"
             >
               ✕ 전체 보기
             </button>
@@ -223,14 +223,15 @@ export default function LogClient() {
         )}
 
         {/* 탭 버튼 */}
-        <div className="grid grid-cols-3 rounded-xl bg-slate-200 p-1">
+        <div className="grid grid-cols-3 rounded-lg border border-ink-200 bg-surface p-0.5">
           {TABS.map((t) => (
             <button
               key={t.key}
               type="button"
+              aria-pressed={tab === t.key}
               onClick={() => setTab(t.key)}
-              className={`rounded-lg py-2 text-sm font-semibold ${
-                tab === t.key ? "bg-white text-sky-700 shadow-sm" : "text-slate-600"
+              className={`rounded-md py-2 text-sm font-semibold ${
+                tab === t.key ? "bg-sea-100 text-sea-900" : "text-ink-600"
               }`}
             >
               {t.label}
@@ -238,20 +239,22 @@ export default function LogClient() {
           ))}
         </div>
 
-        {/* 묶음별 카드 */}
+        {/* 묶음별 목록 (장부처럼 제목 밑줄 + 얇은 구분선) */}
         {groups.map((g) => (
-          <div key={g.key} className="flex flex-col gap-2">
-            <h3 className="mt-2 text-sm font-bold text-slate-700">
-              {g.label} <span className="font-normal text-slate-500">· {g.fishCount}마리</span>
+          <div key={g.key} className="flex flex-col">
+            <h3 className="mt-2 border-b border-ink-300 pb-1.5 text-sm font-bold text-ink-700">
+              {g.label} <span className="font-normal text-ink-500 tabular-nums">· {g.fishCount}마리</span>
             </h3>
-            {g.items.map((c) => (
-              <CatchCard
-                key={c.id}
-                item={c}
-                showDate={tab !== "date"}
-                onDelete={handleDelete}
-              />
-            ))}
+            <div className="flex flex-col divide-y divide-ink-200">
+              {g.items.map((c) => (
+                <CatchCard
+                  key={c.id}
+                  item={c}
+                  showDate={tab !== "date"}
+                  onDelete={handleDelete}
+                />
+              ))}
+            </div>
           </div>
         ))}
       </section>

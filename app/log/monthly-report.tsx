@@ -38,16 +38,16 @@ export default function MonthlyReport({ stats }: { stats: LogStats }) {
   }
 
   return (
-    <div className="rounded-xl border border-violet-200 bg-violet-50 p-4">
+    <div>
       <button
         type="button"
         onClick={handleClick}
         disabled={!hasData || report.status === "loading"}
-        className="flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-violet-600 font-bold text-white active:bg-violet-700 disabled:bg-slate-400"
+        className="flex h-11 w-full items-center justify-center gap-2 rounded-lg border border-sea-500 bg-surface font-bold text-sea-800 active:bg-sea-50 disabled:border-ink-200 disabled:text-ink-500"
       >
         {report.status === "loading" ? (
           <>
-            <span className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
+            <span className="h-4 w-4 animate-spin rounded-full border-2 border-sea-600 border-t-transparent" />
             AI가 이번 달을 정리하는 중…
           </>
         ) : (
@@ -56,17 +56,17 @@ export default function MonthlyReport({ stats }: { stats: LogStats }) {
       </button>
 
       {!hasData && (
-        <p className="mt-2 text-center text-xs text-slate-500">이번 달 기록이 생기면 만들 수 있어요.</p>
+        <p className="mt-2 text-center text-xs text-ink-500">이번 달 기록이 생기면 만들 수 있어요.</p>
       )}
 
       {report.status === "done" && (
         <div className="mt-3 flex flex-col gap-2">
           <AiBadge>AI가 생성한 내용</AiBadge>
-          <p className="text-sm leading-relaxed text-slate-800">{report.summary}</p>
+          <p className="text-sm leading-relaxed text-ink-800">{report.summary}</p>
         </div>
       )}
       {report.status === "error" && (
-        <p className="mt-3 text-sm text-rose-700">😥 {report.message}</p>
+        <p className="mt-3 text-sm text-danger-700">😥 {report.message}</p>
       )}
     </div>
   );

@@ -4,7 +4,7 @@
 export default function SpecialNoteBox({ note }: { note?: string | null }) {
   if (!note) return null;
   return (
-    <div className="rounded-lg border border-orange-300 bg-orange-50 p-3 text-sm text-orange-900">
+    <div className="border-l-4 border-caution-500 bg-caution-50 p-3 text-sm text-caution-900">
       <p className="font-bold">⚠️ 주의</p>
       <p className="mt-1">{note}</p>
     </div>
