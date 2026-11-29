@@ -28,7 +28,10 @@ export type Species = {
   id_features: string; // AI에게 알려줄 구별 특징
   eco: string;
   season: string;
-  /** 제철 달 (1~12). season 문장의 달을 코드가 판정할 수 있게 옮긴 값 (포인트 추천의 "지금 제철인지") */
+  /**
+   * 제철 달 (1~12). 포인트 추천의 "지금 제철인지" 판정용.
+   * species.json에 이 칸이 없으면 season 문장에서 코드가 자동으로 만듦 (parseSeasonMonths)
+   */
   season_months: number[];
   habitat: string;
   closed_season: ClosedSeason | null;
@@ -39,6 +42,9 @@ export type Species = {
   rarity: number;
 };
 
+/** species.json에 실제로 들어 있는 모양 (season_months는 없어도 됨) */
+type RawSpecies = Omit<Species, "season_months"> & { season_months?: number[] };
+
 type SpeciesFile = {
   meta: {
     description: string;
@@ -47,13 +53,27 @@ type SpeciesFile = {
     checked_at: string;
     notes: string[];
   };
-  species: Species[];
+  species: RawSpecies[];
 };
 
 const data = rawData as SpeciesFile;
 
+// 제철 달 계산용 표 (parseSeasonMonths — 파일 아래쪽)
+const ALL_MONTHS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
+const isMonth = (m: number) => Number.isInteger(m) && m >= 1 && m <= 12;
+/** 숫자 없이 계절 이름만 쓴 경우의 달 */
+const SEASON_WORD_MONTHS: [string, number[]][] = [
+  ["봄", [3, 4, 5]],
+  ["여름", [6, 7, 8]],
+  ["가을", [9, 10, 11]],
+  ["겨울", [12, 1, 2]],
+];
+
 /** 지원하는 어종 전체 목록 (species.json에 추가하면 앱 전체에 자동 반영) */
-export const SPECIES: Species[] = data.species;
+export const SPECIES: Species[] = data.species.map((s) => ({
+  ...s,
+  season_months: s.season_months ?? parseSeasonMonths(s.season),
+}));
 
 /** 법령 출처·확인일 등 메타 정보 */
 export const SPECIES_META = data.meta;
@@ -65,7 +85,8 @@ export function getSpeciesById(id: string): Species | undefined {
 
 /**
  * 기록할 때 기본으로 보여줄 크기 칸.
- * 문어·주꾸미·갑오징어처럼 몸길이를 재기 어려운 연체동물은 "무게", 어류는 "길이"
+ * species.json category가 "연체동물"(문어·주꾸미·오징어류)이면 "무게", 어류는 "길이"
+ * (어종 이름이 아니라 category로 판단 → 새 연체동물을 추가해도 자동 적용)
  */
 export function getDefaultMeasure(species: Species | undefined): "length" | "weight" {
   return species?.category === "연체동물" ? "weight" : "length";
@@ -91,4 +112,40 @@ export function splitOptions(text: string): string[] {
   }
   result.push(current.trim());
   return result.filter(Boolean);
+}
+
+// ── 제철 달 계산 ──────────────────────────────────────────────────────
+// (계산에 쓰는 표 ALL_MONTHS·SEASON_WORD_MONTHS는 SPECIES를 만들기 전에 있어야 해서 파일 위쪽에 둠)
+
+/**
+ * season 문장 → 제철 달 목록 (species.json에 season_months가 없을 때 씀)
+ *  - "연중 …"                          → 1~12월
+ *  - 쉼표로 나눈 조각마다
+ *      "9~12월", "4월~11월", "11~4월"    → 그 범위 (11~4월처럼 해를 넘는 범위도 됨)
+ *      숫자가 없으면 "봄·가을"            → 계절 이름으로 (괄호 속 설명은 빼고 봄 — "(산란기인 겨울은 금어기)" 같은 문구 때문)
+ *  예) "가을~초겨울(9~12월) 최성기, 봄 산란기 전후" → 3·4·5·9·10·11·12월
+ *  아무것도 못 읽으면 1~12월 (제철로 거르지 않음)
+ */
+export function parseSeasonMonths(season: string): number[] {
+  if (season.includes("연중")) return ALL_MONTHS;
+  const months = new Set<number>();
+  for (const part of splitOptions(season)) {
+    const ranges = [...part.matchAll(/(\d{1,2})\s*월?\s*~\s*(\d{1,2})\s*월/g)];
+    if (ranges.length > 0) {
+      for (const [, a, b] of ranges) {
+        const end = Number(b);
+        if (!isMonth(Number(a)) || !isMonth(end)) continue; // "13월" 같은 잘못된 숫자는 무시
+        for (let m = Number(a); ; m = (m % 12) + 1) {
+          months.add(m);
+          if (m === end) break;
+        }
+      }
+      continue;
+    }
+    const plain = part.replace(/\([^)]*\)/g, "");
+    for (const [word, ms] of SEASON_WORD_MONTHS) {
+      if (plain.includes(word)) ms.forEach((m) => months.add(m));
+    }
+  }
+  return months.size > 0 ? [...months].sort((x, y) => x - y) : ALL_MONTHS;
 }

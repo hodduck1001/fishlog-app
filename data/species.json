@@ -1,13 +1,14 @@
 {
   "meta": {
-    "description": "피쉬로그 지원 어종 18종 기본 정보 (기능 1·2·3 공통 참조 데이터)",
+    "description": "피쉬로그 지원 어종 34종 기본 정보 (기능 1·2·3 공통 참조 데이터)",
     "legal_source": "수산자원관리법 시행령 [별표 1] 포획·채취 금지 기간·구역 및 수심, [별표 2] 포획·채취금지 체장 또는 체중 (2024.6.4. 개정 내용 기준, 현행 시행 2026.7.1.)",
     "legal_source_url": "https://www.law.go.kr/법령/수산자원관리법시행령",
-    "checked_at": "2026-11-22",
+    "checked_at": "2026-11-29",
     "notes": [
+      "closed_season의 start/end는 MM-DD 형식",
+      "closed_season은 연도를 넘는 기간이 있음(문치가자미 12-01~01-31). start > end면 연말~연초로 계산해야 함",
       "special_note가 있는 어종은 수산자원관리법 외 별도 법적 주의사항이 있음 (예: 생태계교란 생물)",
       "min_size는 '이 길이 이하는 잡으면 안 됨'을 뜻함 (예: 넙치 35 → 35cm 이하 방류)",
-      "closed_season의 start/end는 MM-DD 형식. 연도를 넘는 기간은 없음(쥐노래미 11-01~12-31 등)",
       "closed_season.variable=true인 어종은 장관·시도지사 고시로 기간이 달라질 수 있어 앱에서 '확인 필요'로 표시",
       "eco, rig, season, id_features 필드는 일반 낚시 정보로 작성한 초안이므로 보고서 제출 전 검수 필요"
     ]
@@ -16,16 +17,22 @@
     {
       "id": "flatfish",
       "name_ko": "넙치",
-      "aliases": ["광어"],
+      "aliases": [
+        "광어"
+      ],
       "scientific_name": "Paralichthys olivaceus",
       "category": "어류",
       "id_features": "납작한 몸, 두 눈이 몸 왼쪽에 몰려 있음, 눈 있는 쪽은 갈색 바탕에 흰 반점, 큰 입과 날카로운 이빨",
       "eco": "모래·펄 바닥에 몸을 숨기고 지나가는 작은 물고기를 덮치는 매복형 포식자. 서해·남해 연안에 많음",
       "season": "4월~11월 (서해 선상 시즌 봄·가을)",
-      "season_months": [4, 5, 6, 7, 8, 9, 10, 11],
       "habitat": "수심 10~50m 모래·자갈 바닥, 암반 주변",
       "closed_season": null,
-      "min_size": { "value": 35, "unit": "cm", "measure": "전장", "note": null },
+      "min_size": {
+        "value": 35,
+        "unit": "cm",
+        "measure": "전장",
+        "note": null
+      },
       "rig": {
         "method": "다운샷 채비(선상), 지그헤드 루어(연안)",
         "bait": "섀드웜, 생미끼(미꾸라지·새우)",
@@ -37,16 +44,22 @@
     {
       "id": "rockfish",
       "name_ko": "조피볼락",
-      "aliases": ["우럭"],
+      "aliases": [
+        "우럭"
+      ],
       "scientific_name": "Sebastes schlegelii",
       "category": "어류",
       "id_features": "검은 갈색의 두툼한 몸, 눈 아래에서 아가미 쪽으로 비스듬한 검은 줄 2~3개, 큰 입, 등지느러미 가시가 억셈",
       "eco": "암초·인공어초에 붙어 사는 정착성 어종. 새끼를 낳는 난태생",
       "season": "연중 (서해 선상 3월~12월이 주 시즌)",
-      "season_months": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
       "habitat": "수심 10~100m 암초, 어초, 침선 주변",
       "closed_season": null,
-      "min_size": { "value": 23, "unit": "cm", "measure": "전장", "note": null },
+      "min_size": {
+        "value": 23,
+        "unit": "cm",
+        "measure": "전장",
+        "note": null
+      },
       "rig": {
         "method": "선상 우럭 카드채비(외수질·편대), 연안 루어(지그헤드·텍사스리그)",
         "bait": "오징어살, 미꾸라지, 웜",
@@ -58,16 +71,27 @@
     {
       "id": "black-seabream",
       "name_ko": "감성돔",
-      "aliases": ["감생이"],
+      "aliases": [
+        "감생이"
+      ],
       "scientific_name": "Acanthopagrus schlegelii",
       "category": "어류",
       "id_features": "은회색~검은 회색의 타원형 몸, 옆줄 위 비늘 6~7줄, 줄무늬 없음, 배지느러미가 검은색",
       "eco": "경계심이 강한 연안 대표 어종. 성장하면서 수컷에서 암컷으로 성전환",
       "season": "가을~초겨울(9~12월) 최성기, 봄 산란기 전후",
-      "season_months": [3, 4, 5, 9, 10, 11, 12],
       "habitat": "갯바위, 방파제, 내만 암초 주변",
-      "closed_season": { "start": "05-01", "end": "05-31", "region_note": null, "variable": false },
-      "min_size": { "value": 25, "unit": "cm", "measure": "전장", "note": null },
+      "closed_season": {
+        "start": "05-01",
+        "end": "05-31",
+        "region_note": null,
+        "variable": false
+      },
+      "min_size": {
+        "value": 25,
+        "unit": "cm",
+        "measure": "전장",
+        "note": null
+      },
       "rig": {
         "method": "반유동 찌낚시, 전유동 찌낚시",
         "bait": "크릴, 청갯지렁이, 밑밥(크릴+집어제)",
@@ -79,16 +103,22 @@
     {
       "id": "red-seabream",
       "name_ko": "참돔",
-      "aliases": ["도미"],
+      "aliases": [
+        "도미"
+      ],
       "scientific_name": "Pagrus major",
       "category": "어류",
       "id_features": "선홍색 몸에 파란 점이 흩어져 있음, 꼬리지느러미 끝이 검은색, 높은 체고",
       "eco": "수온 변화에 따라 계절 회유. 봄에 연안으로 들어와 산란",
       "season": "봄(4~6월), 가을(9~11월)",
-      "season_months": [4, 5, 6, 9, 10, 11],
       "habitat": "수심 20~100m 암반·자갈 바닥",
       "closed_season": null,
-      "min_size": { "value": 24, "unit": "cm", "measure": "전장", "note": null },
+      "min_size": {
+        "value": 24,
+        "unit": "cm",
+        "measure": "전장",
+        "note": null
+      },
       "rig": {
         "method": "타이라바(선상), 찌낚시(갯바위)",
         "bait": "타이라바 60~150g, 크릴",
@@ -100,16 +130,23 @@
     {
       "id": "rock-bream",
       "name_ko": "돌돔",
-      "aliases": ["줄돔", "갯돔"],
+      "aliases": [
+        "줄돔",
+        "갯돔"
+      ],
       "scientific_name": "Oplegnathus fasciatus",
       "category": "어류",
       "id_features": "흰 바탕에 굵은 검은 세로 줄무늬 7개(성어가 되면 흐려짐), 새 부리처럼 붙은 이빨",
       "eco": "단단한 이빨로 성게·소라 등을 깨 먹는 갯바위 어종. 힘이 매우 강함",
       "season": "여름~가을(6~10월)",
-      "season_months": [6, 7, 8, 9, 10],
       "habitat": "남해·제주 갯바위, 수중 암초",
       "closed_season": null,
-      "min_size": { "value": 24, "unit": "cm", "measure": "전장", "note": null },
+      "min_size": {
+        "value": 24,
+        "unit": "cm",
+        "measure": "전장",
+        "note": null
+      },
       "rig": {
         "method": "돌돔 원투낚시(전용 돌돔대)",
         "bait": "성게, 참갯지렁이, 소라·게",
@@ -121,16 +158,23 @@
     {
       "id": "seabass",
       "name_ko": "농어",
-      "aliases": ["깔따구(새끼)", "까지매기"],
+      "aliases": [
+        "깔따구(새끼)",
+        "까지매기"
+      ],
       "scientific_name": "Lateolabrax japonicus",
       "category": "어류",
       "id_features": "은백색의 길쭉한 몸, 큰 입, 아래턱이 튀어나옴, 어릴 때는 등쪽에 검은 점",
       "eco": "기수역까지 들어오는 연안 육식어. 파도가 높고 물색이 탁한 날 활발",
       "season": "여름~가을(6~11월)",
-      "season_months": [6, 7, 8, 9, 10, 11],
       "habitat": "방파제, 갯바위, 하구, 여밭",
       "closed_season": null,
-      "min_size": { "value": 30, "unit": "cm", "measure": "전장", "note": null },
+      "min_size": {
+        "value": 30,
+        "unit": "cm",
+        "measure": "전장",
+        "note": null
+      },
       "rig": {
         "method": "루어낚시(미노우·바이브레이션), 찌낚시",
         "bait": "미노우 9~14cm, 바이브레이션, 생새우",
@@ -142,16 +186,22 @@
     {
       "id": "black-rockfish",
       "name_ko": "볼락",
-      "aliases": ["뽈락"],
+      "aliases": [
+        "뽈락"
+      ],
       "scientific_name": "Sebastes inermis",
       "category": "어류",
       "id_features": "작은 몸에 비해 매우 큰 눈, 갈색~적갈색 몸에 흐릿한 가로 띠, 아래턱이 약간 돌출",
       "eco": "밤에 수면 근처로 떠올라 먹이활동하는 야행성 어종. 무리지어 다님",
       "season": "겨울~봄(11~4월)",
-      "season_months": [11, 12, 1, 2, 3, 4],
       "habitat": "남해·동해 방파제, 갯바위, 해조류 군락",
       "closed_season": null,
-      "min_size": { "value": 15, "unit": "cm", "measure": "전장", "note": null },
+      "min_size": {
+        "value": 15,
+        "unit": "cm",
+        "measure": "전장",
+        "note": null
+      },
       "rig": {
         "method": "볼락 루어(지그헤드+웜), 민장대 찌낚시",
         "bait": "볼락웜 1.5~2인치, 크릴, 청갯지렁이",
@@ -163,16 +213,28 @@
     {
       "id": "greenling",
       "name_ko": "쥐노래미",
-      "aliases": ["노래미", "게르치(지역명)"],
+      "aliases": [
+        "노래미",
+        "게르치(지역명)"
+      ],
       "scientific_name": "Hexagrammos otakii",
       "category": "어류",
       "id_features": "황갈색~갈색 몸에 얼룩무늬, 옆줄이 5개, 꼬리지느러미 끝이 거의 일자",
       "eco": "바위틈에 사는 정착성 어종. 겨울에 산란하고 수컷이 알을 지킴",
       "season": "봄·가을 (산란기인 겨울은 금어기)",
-      "season_months": [3, 4, 5, 9, 10, 11],
       "habitat": "서해·동해 방파제 테트라포드, 갯바위 바위틈",
-      "closed_season": { "start": "11-01", "end": "12-31", "region_note": "일부 해역(시행령 별표 1 주3)은 11월 15일~12월 14일", "variable": false },
-      "min_size": { "value": 20, "unit": "cm", "measure": "전장", "note": null },
+      "closed_season": {
+        "start": "11-01",
+        "end": "12-31",
+        "region_note": "일부 해역(시행령 별표 1 주3)은 11월 15일~12월 14일",
+        "variable": false
+      },
+      "min_size": {
+        "value": 20,
+        "unit": "cm",
+        "measure": "전장",
+        "note": null
+      },
       "rig": {
         "method": "구멍치기(테트라포드), 원투낚시",
         "bait": "청갯지렁이, 오징어살",
@@ -190,10 +252,19 @@
       "id_features": "푸른 등에 검은 물결무늬, 은백색 배, 방추형 몸, 작은 토막지느러미",
       "eco": "큰 무리를 지어 회유하는 등푸른 생선. 수온에 따라 연안 접근",
       "season": "가을(9~11월) 방파제 최성기",
-      "season_months": [9, 10, 11],
       "habitat": "남해·동해·제주 방파제, 연안 표층~중층",
-      "closed_season": { "start": null, "end": null, "region_note": "4월 1일~6월 30일 중 해양수산부장관이 고시하는 1개월 이내 기간", "variable": true },
-      "min_size": { "value": 21, "unit": "cm", "measure": "전장", "note": "금지체장 이하 어획량이 20% 미만이면 제외" },
+      "closed_season": {
+        "start": null,
+        "end": null,
+        "region_note": "4월 1일~6월 30일 중 해양수산부장관이 고시하는 1개월 이내 기간",
+        "variable": true
+      },
+      "min_size": {
+        "value": 21,
+        "unit": "cm",
+        "measure": "전장",
+        "note": "금지체장 이하 어획량이 20% 미만이면 제외"
+      },
       "rig": {
         "method": "카드채비(사비키), 찌낚시",
         "bait": "카드채비 루어, 크릴 밑밥",
@@ -205,16 +276,27 @@
     {
       "id": "hairtail",
       "name_ko": "갈치",
-      "aliases": ["풀치(작은 것)"],
+      "aliases": [
+        "풀치(작은 것)"
+      ],
       "scientific_name": "Trichiurus lepturus",
       "category": "어류",
       "id_features": "은색 띠 모양의 긴 몸, 비늘 없음, 꼬리가 실처럼 가늘어짐, 날카로운 이빨",
       "eco": "밤에 수면 쪽으로 떠오르는 야행성 포식어. 불빛에 모이는 먹이를 따라 연안 접근",
       "season": "가을(8~11월)",
-      "season_months": [8, 9, 10, 11],
       "habitat": "남해·제주 연안, 방파제(가을 밤), 선상",
-      "closed_season": { "start": "07-01", "end": "07-31", "region_note": "북위 33도 이북 해역에 한함. 근해채낚기·연안복합어업 등 일부 어업 및 어획량 10% 미만 예외", "variable": false },
-      "min_size": { "value": 18, "unit": "cm", "measure": "항문장", "note": "금지체장 이하 어획량이 20% 미만이면 제외" },
+      "closed_season": {
+        "start": "07-01",
+        "end": "07-31",
+        "region_note": "북위 33도 이북 해역에 한함. 근해채낚기·연안복합어업 등 일부 어업 및 어획량 10% 미만 예외",
+        "variable": false
+      },
+      "min_size": {
+        "value": 18,
+        "unit": "cm",
+        "measure": "항문장",
+        "note": "금지체장 이하 어획량이 20% 미만이면 제외"
+      },
       "rig": {
         "method": "갈치 선상 채비, 방파제 갈치 루어(지그헤드+웜), 찌낚시",
         "bait": "꽁치살, 갈치웜, 케미라이트",
@@ -226,16 +308,22 @@
     {
       "id": "yellowtail",
       "name_ko": "방어",
-      "aliases": ["부시리(혼동 주의)"],
+      "aliases": [
+        "부시리(혼동 주의)"
+      ],
       "scientific_name": "Seriola quinqueradiata",
       "category": "어류",
       "id_features": "방추형의 큰 몸, 등은 청록색, 주둥이에서 꼬리까지 노란 세로줄, 위턱 뒤끝이 각진 형태(부시리와 구분점)",
       "eco": "빠르게 회유하는 대형 등푸른 생선. 겨울에 기름이 올라 맛이 좋음",
       "season": "겨울(11~2월)",
-      "season_months": [11, 12, 1, 2],
       "habitat": "제주 마라도, 동해·남해 먼바다 선상",
       "closed_season": null,
-      "min_size": { "value": 30, "unit": "cm", "measure": "전장", "note": null },
+      "min_size": {
+        "value": 30,
+        "unit": "cm",
+        "measure": "전장",
+        "note": null
+      },
       "rig": {
         "method": "선상 지깅, 캐스팅(펜슬·포퍼)",
         "bait": "메탈지그 100~200g, 펜슬베이트",
@@ -247,13 +335,14 @@
     {
       "id": "horse-mackerel",
       "name_ko": "전갱이",
-      "aliases": ["아지"],
+      "aliases": [
+        "아지"
+      ],
       "scientific_name": "Trachurus japonicus",
       "category": "어류",
       "id_features": "옆줄을 따라 단단한 모비늘(방패비늘)이 꼬리까지 이어짐, 아가미 뚜껑에 검은 점, 등은 청록색",
       "eco": "무리지어 연안을 회유. 밤에 불빛 주변으로 모임",
       "season": "여름~가을(6~11월)",
-      "season_months": [6, 7, 8, 9, 10, 11],
       "habitat": "남해·제주 방파제, 항구 내",
       "closed_season": null,
       "min_size": null,
@@ -268,15 +357,21 @@
     {
       "id": "webfoot-octopus",
       "name_ko": "주꾸미",
-      "aliases": ["쭈꾸미"],
+      "aliases": [
+        "쭈꾸미"
+      ],
       "scientific_name": "Amphioctopus fangsiao",
       "category": "연체동물",
       "id_features": "작은 문어 모양, 눈 아래 양쪽에 금빛 고리 무늬, 다리 8개",
       "eco": "서해 펄 바닥에 사는 소형 문어류. 봄에 산란하고 가을에 빠르게 자람",
       "season": "가을(9~11월) 서해 선상 최성기",
-      "season_months": [9, 10, 11],
       "habitat": "서해 내만 펄·모래 바닥",
-      "closed_season": { "start": "05-11", "end": "08-31", "region_note": null, "variable": false },
+      "closed_season": {
+        "start": "05-11",
+        "end": "08-31",
+        "region_note": null,
+        "variable": false
+      },
       "min_size": null,
       "rig": {
         "method": "주꾸미 선상 채비(에기+봉돌)",
@@ -289,13 +384,14 @@
     {
       "id": "cuttlefish",
       "name_ko": "갑오징어",
-      "aliases": ["참갑오징어"],
+      "aliases": [
+        "참갑오징어"
+      ],
       "scientific_name": "Sepia esculenta",
       "category": "연체동물",
       "id_features": "넓적한 몸통 안에 석회질 뼈(갑), 몸통 가장자리를 두르는 지느러미, 등에 얼룩무늬",
       "eco": "봄에 연안으로 들어와 산란하고 가을에 자란 개체가 잡힘",
       "season": "봄(4~6월), 가을(9~11월)",
-      "season_months": [4, 5, 6, 9, 10, 11],
       "habitat": "서해·남해 연안 모래·자갈 바닥, 해조류 주변",
       "closed_season": null,
       "min_size": null,
@@ -310,15 +406,22 @@
     {
       "id": "common-octopus",
       "name_ko": "참문어",
-      "aliases": ["돌문어", "문어"],
+      "aliases": [
+        "돌문어",
+        "문어"
+      ],
       "scientific_name": "Octopus vulgaris (국내 표기 참문어)",
       "category": "연체동물",
       "id_features": "다리 8개, 갈색 바탕에 흰 반점 무늬, 몸 크기는 대문어보다 작음",
       "eco": "바위틈에 숨어 사는 연체동물. 지능이 높고 게·조개류를 먹음",
       "season": "여름~가을(7~10월)",
-      "season_months": [7, 8, 9, 10],
       "habitat": "남해·서해 암초, 테트라포드, 자갈 바닥",
-      "closed_season": { "start": "05-16", "end": "06-30", "region_note": "시·도지사가 5월 1일~9월 15일 중 46일 이상을 지역별로 따로 고시하면 그 기간", "variable": true },
+      "closed_season": {
+        "start": "05-16",
+        "end": "06-30",
+        "region_note": "시·도지사가 5월 1일~9월 15일 중 46일 이상을 지역별로 따로 고시하면 그 기간",
+        "variable": true
+      },
       "min_size": null,
       "rig": {
         "method": "문어 에기 채비, 문어 텐야",
@@ -331,15 +434,21 @@
     {
       "id": "spanish-mackerel",
       "name_ko": "삼치",
-      "aliases": ["고시(작은 것)"],
+      "aliases": [
+        "고시(작은 것)"
+      ],
       "scientific_name": "Scomberomorus niphonius",
       "category": "어류",
       "id_features": "가늘고 긴 방추형 몸, 은회색 몸통 옆에 검은 반점이 여러 줄로 흩어져 있음, 뾰족한 주둥이와 날카로운 이빨, 고등어보다 훨씬 길쭉함",
       "eco": "빠르게 헤엄치는 회유성 포식어. 가을에 연안으로 몰려와 작은 물고기 떼를 쫓음",
       "season": "가을(9~11월)",
-      "season_months": [9, 10, 11],
       "habitat": "남해·서해 연안 표층~중층, 방파제·선상",
-      "closed_season": { "start": "05-01", "end": "05-31", "region_note": null, "variable": false },
+      "closed_season": {
+        "start": "05-01",
+        "end": "05-31",
+        "region_note": null,
+        "variable": false
+      },
       "min_size": null,
       "rig": {
         "method": "캐스팅 루어(메탈지그·스푼), 선상 지깅",
@@ -352,13 +461,15 @@
     {
       "id": "silver-croaker",
       "name_ko": "보구치",
-      "aliases": ["백조기", "흰조기"],
+      "aliases": [
+        "백조기",
+        "흰조기"
+      ],
       "scientific_name": "Pennahia argentata",
       "category": "어류",
       "id_features": "은백색 몸, 둥근 주둥이, 아가미뚜껑 위쪽에 검은 반점, 가슴·배지느러미가 노르스름함, 참조기와 달리 배가 금빛이 아니고 몸이 더 높음",
       "eco": "서해·남해 모래펄 바닥 근처에 무리지어 사는 민어과 어종. 부레로 '구구' 소리를 냄",
       "season": "여름~가을(7~10월) 서해 선상",
-      "season_months": [7, 8, 9, 10],
       "habitat": "서해 수심 20~60m 모래펄 바닥",
       "closed_season": null,
       "min_size": null,
@@ -373,13 +484,15 @@
     {
       "id": "largemouth-bass",
       "name_ko": "큰입배스",
-      "aliases": ["배스", "민물농어"],
+      "aliases": [
+        "배스",
+        "민물농어"
+      ],
       "scientific_name": "Micropterus salmoides",
       "category": "어류(민물)",
       "id_features": "올리브빛 녹색~회녹색 몸, 옆구리에 불규칙한 검은 가로줄 무늬, 눈 뒤까지 찢어진 매우 큰 입, 등지느러미가 두 부분으로 나뉨",
       "eco": "북미 원산 외래 육식어. 토종 물고기를 잡아먹어 생태계교란 생물로 지정됨",
       "season": "봄(3~5월) 산란 전후, 가을",
-      "season_months": [3, 4, 5, 9, 10, 11],
       "habitat": "저수지, 댐, 강·하천 (민물)",
       "closed_season": null,
       "min_size": null,
@@ -389,6 +502,425 @@
         "bait": "스트레이트웜·크리처웜(노싱커·텍사스리그), 스피너베이트, 미노우",
         "hook": "오프셋훅 1/0~3/0",
         "tip": "수초·바위·그늘진 구조물 주변을 천천히 탐색. 수온 오르는 봄 오후가 활발"
+      },
+      "rarity": 1
+    },
+    {
+      "id": "marbled-flounder",
+      "name_ko": "문치가자미",
+      "aliases": [
+        "도다리",
+        "봄도다리"
+      ],
+      "scientific_name": "Pleuronectes yokohamae",
+      "category": "어류",
+      "id_features": "납작한 몸, 두 눈이 몸 오른쪽에 있음(광어와 반대), 갈색 바탕에 크고 작은 얼룩, 입이 작음",
+      "eco": "모래펄 바닥에 사는 가자미류. 겨울에 산란하고 봄에 살이 올라 '봄 도다리'로 유명",
+      "season": "봄(3~5월)",
+      "habitat": "남해·동해 남부 수심 10~50m 모래펄 바닥",
+      "closed_season": {
+        "start": "12-01",
+        "end": "01-31",
+        "region_note": null,
+        "variable": false
+      },
+      "min_size": {
+        "value": 20,
+        "unit": "cm",
+        "measure": "전장",
+        "note": null
+      },
+      "rig": {
+        "method": "선상 가자미 편대채비, 원투낚시",
+        "bait": "청갯지렁이, 참갯지렁이",
+        "hook": "가자미바늘 10~12호, 봉돌 20~30호",
+        "tip": "바닥에 봉돌을 끌듯 살살 고패질. 입질이 약하니 천천히 들어 올리기"
+      },
+      "rarity": 1
+    },
+    {
+      "id": "brown-sole",
+      "name_ko": "참가자미",
+      "aliases": [
+        "가자미"
+      ],
+      "scientific_name": "Pleuronectes herzensteini",
+      "category": "어류",
+      "id_features": "납작한 몸, 눈이 몸 오른쪽, 눈 없는 쪽(배)의 지느러미 가장자리가 노란빛, 옆줄이 가슴지느러미 위에서 완만하게 휨",
+      "eco": "동해에 많은 가자미류. 무리지어 바닥에 서식",
+      "season": "겨울~봄(12~4월)",
+      "habitat": "동해 수심 20~100m 모래펄 바닥",
+      "closed_season": null,
+      "min_size": {
+        "value": 20,
+        "unit": "cm",
+        "measure": "전장",
+        "note": null
+      },
+      "rig": {
+        "method": "선상 가자미 카드채비(외줄 다단)",
+        "bait": "청갯지렁이, 홍갯지렁이",
+        "hook": "가자미바늘 10~12호, 봉돌 30~50호",
+        "tip": "바닥 찍고 살짝 들어 기다리기. 여러 마리 동시 입질을 노려 천천히 감기"
+      },
+      "rarity": 2
+    },
+    {
+      "id": "brown-croaker",
+      "name_ko": "민어",
+      "aliases": [],
+      "scientific_name": "Miichthys miiuy",
+      "category": "어류",
+      "id_features": "은회색~회갈색의 크고 긴 몸, 큰 입, 꼬리지느러미 끝이 뾰족한 쐐기형, 부레가 커서 '꾸욱' 소리를 냄",
+      "eco": "서해 남부에 사는 대형 민어과 어종. 여름이 제철인 고급 어종",
+      "season": "여름(7~9월)",
+      "habitat": "서해 남부 수심 20~80m 펄 바닥",
+      "closed_season": null,
+      "min_size": {
+        "value": 33,
+        "unit": "cm",
+        "measure": "전장",
+        "note": null
+      },
+      "rig": {
+        "method": "선상 민어 채비(외줄)",
+        "bait": "생새우(민물새우), 꽃게살",
+        "hook": "민어바늘 18~20호, 봉돌 40~60호",
+        "tip": "바닥 근처를 노리고 입질 후 충분히 삼키게 기다렸다 챔질"
+      },
+      "rarity": 4
+    },
+    {
+      "id": "conger-eel",
+      "name_ko": "붕장어",
+      "aliases": [
+        "아나고"
+      ],
+      "scientific_name": "Conger myriaster",
+      "category": "어류",
+      "id_features": "뱀처럼 긴 몸, 비늘 없음, 옆줄을 따라 흰 점이 한 줄로 늘어섬, 등지느러미가 꼬리까지 이어짐",
+      "eco": "야행성으로 낮에는 모래나 바위틈에 숨어 있다가 밤에 먹이활동",
+      "season": "여름~가을(6~10월) 밤낚시",
+      "habitat": "전 연안 방파제, 모래펄 바닥",
+      "closed_season": null,
+      "min_size": {
+        "value": 35,
+        "unit": "cm",
+        "measure": "전장",
+        "note": null
+      },
+      "rig": {
+        "method": "원투낚시(밤낚시)",
+        "bait": "고등어살, 오징어살, 청갯지렁이",
+        "hook": "붕장어바늘 12~15호, 봉돌 10~20호",
+        "tip": "해질녘 이후 원투 후 방울·케미로 입질 확인. 줄이 꼬이므로 회전도래 사용"
+      },
+      "rarity": 1
+    },
+    {
+      "id": "yellow-croaker",
+      "name_ko": "참조기",
+      "aliases": [
+        "조기"
+      ],
+      "scientific_name": "Larimichthys polyactis",
+      "category": "어류",
+      "id_features": "금빛 노란 배, 회황색 등, 머리에 다이아몬드 모양 돌기, 입술이 붉은빛",
+      "eco": "서해·제주 남부를 회유하는 민어과 어종. 굴비의 재료",
+      "season": "가을(9~11월)",
+      "habitat": "서해 남부~제주 북부 수심 40~100m",
+      "closed_season": {
+        "start": "07-01",
+        "end": "07-31",
+        "region_note": "근해자망 유자망은 4/22~8/10. 해당 기간 어획량의 10% 미만 혼획은 제외",
+        "variable": false
+      },
+      "min_size": {
+        "value": 15,
+        "unit": "cm",
+        "measure": "전장",
+        "note": "금지체장 이하 어획량이 20% 미만이면 제외"
+      },
+      "rig": {
+        "method": "선상 외줄 다단 채비",
+        "bait": "청갯지렁이, 오징어살",
+        "hook": "조기바늘 12~14호, 봉돌 30~50호",
+        "tip": "바닥 위 1~2m 층을 고패질로 탐색"
+      },
+      "rarity": 3
+    },
+    {
+      "id": "filefish",
+      "name_ko": "말쥐치",
+      "aliases": [
+        "쥐치"
+      ],
+      "scientific_name": "Thamnaconus modestus",
+      "category": "어류",
+      "id_features": "푸른 회색의 납작한 몸, 머리 위 단단한 가시 하나, 작은 입, 가죽 같은 거친 피부",
+      "eco": "무리지어 다니며 해파리 등을 먹는 어종. 미끼 도둑으로도 유명",
+      "season": "가을(9~11월)",
+      "habitat": "남해·동해 남부 암초 주변",
+      "closed_season": {
+        "start": "05-01",
+        "end": "07-31",
+        "region_note": "정치망·연안·구획어업은 6/1~7/31",
+        "variable": false
+      },
+      "min_size": {
+        "value": 18,
+        "unit": "cm",
+        "measure": "전장",
+        "note": null
+      },
+      "rig": {
+        "method": "찌낚시, 카드채비",
+        "bait": "크릴, 오징어살 작게",
+        "hook": "쥐치바늘(소형) 6~8호",
+        "tip": "입이 작아 미끼를 작게 달고 살짝 챔질"
+      },
+      "rarity": 2
+    },
+    {
+      "id": "common-squid",
+      "name_ko": "살오징어",
+      "aliases": [
+        "오징어",
+        "총알오징어(새끼)"
+      ],
+      "scientific_name": "Todarodes pacificus",
+      "category": "연체동물",
+      "id_features": "길쭉한 원통형 몸통, 몸통 끝에 삼각형 지느러미, 붉은 갈색, 다리 10개",
+      "eco": "동해를 중심으로 회유하는 오징어. 밤에 집어등 불빛에 모임",
+      "season": "여름~가을(7~11월) 밤",
+      "habitat": "동해 연안~먼바다, 동해안 방파제",
+      "closed_season": {
+        "start": "04-01",
+        "end": "05-31",
+        "region_note": "근해채낚기·연안복합·정치망어업은 4/1~4/30",
+        "variable": false
+      },
+      "min_size": {
+        "value": 15,
+        "unit": "cm",
+        "measure": "외투장(몸통 길이)",
+        "note": "금지체장 이하 어획량이 20% 미만이면 제외"
+      },
+      "rig": {
+        "method": "선상 오징어 외줄 채비(집어등), 에깅",
+        "bait": "오징어 뿔(이카즈노), 에기 2.5~3.5호",
+        "hook": "오징어 뿔 5~10개 연결, 봉돌 30~60호",
+        "tip": "집어등 아래 수심을 맞추고 천천히 올렸다 내리기 반복"
+      },
+      "rarity": 2
+    },
+    {
+      "id": "bigfin-reef-squid",
+      "name_ko": "무늬오징어",
+      "aliases": [
+        "흰오징어"
+      ],
+      "scientific_name": "Sepioteuthis lessoniana",
+      "category": "연체동물",
+      "id_features": "넓은 지느러미가 몸통 전체 가장자리를 두름, 반투명 몸에 얼룩무늬, 갑오징어와 달리 몸 안에 단단한 뼈(갑)가 없음",
+      "eco": "따뜻한 바다를 좋아하는 대형 오징어. 가을에 새끼들이 연안에서 자람",
+      "season": "가을(9~11월), 봄 산란기",
+      "habitat": "제주, 남해 동부, 동해 남부 갯바위·방파제 해조류 주변",
+      "closed_season": null,
+      "min_size": null,
+      "rig": {
+        "method": "에깅(워킹·팁런)",
+        "bait": "에기 2.5~3.5호",
+        "hook": "에기 일체형 바늘",
+        "tip": "에기를 2~3번 강하게 튕긴 뒤 충분히 가라앉히며 입질 받기"
+      },
+      "rarity": 3
+    },
+    {
+      "id": "largescale-blackfish",
+      "name_ko": "벵에돔",
+      "aliases": [
+        "흑벵에돔(유사종)"
+      ],
+      "scientific_name": "Girella punctata",
+      "category": "어류",
+      "id_features": "짙은 청흑색~갈색의 타원형 몸, 작은 입, 비늘마다 검은 점, 눈이 작음",
+      "eco": "물살이 센 갯바위를 좋아하는 어종. 경계심이 강해 '갯바위 손맛'의 대표",
+      "season": "여름~가을(6~11월)",
+      "habitat": "제주, 남해·동해 남부 갯바위",
+      "closed_season": null,
+      "min_size": null,
+      "rig": {
+        "method": "전유동·반유동 찌낚시",
+        "bait": "크릴, 밑밥(크릴+벵에돔 집어제)",
+        "hook": "벵에돔바늘 5~7호, 목줄 1.5~2호",
+        "tip": "밑밥으로 상층에 띄운 뒤 가벼운 채비로 천천히 흘리기"
+      },
+      "rarity": 3
+    },
+    {
+      "id": "scorpionfish",
+      "name_ko": "쏨뱅이",
+      "aliases": [
+        "삼뱅이"
+      ],
+      "scientific_name": "Sebastiscus marmoratus",
+      "category": "어류",
+      "id_features": "붉은 갈색~갈색 얼룩, 큰 머리에 가시가 많음, 가슴지느러미가 크고 둥긂, 우럭보다 붉고 작음",
+      "eco": "암초 바닥에 사는 정착성 어종. 가시에 약한 독이 있어 쏘이지 않게 주의",
+      "season": "연중 (겨울~봄 활발)",
+      "habitat": "남해·동해 남부 갯바위, 방파제 테트라포드",
+      "closed_season": null,
+      "min_size": null,
+      "rig": {
+        "method": "구멍치기, 지그헤드 루어, 원투",
+        "bait": "청갯지렁이, 오징어살, 웜",
+        "hook": "우럭바늘 12~14호, 지그헤드 3~7g",
+        "tip": "바위틈에 채비를 내리고 짧게 고패질"
+      },
+      "rarity": 2,
+      "special_note": "등·아가미 가시에 약한 독이 있어 맨손으로 잡을 때 주의"
+    },
+    {
+      "id": "mullet",
+      "name_ko": "숭어",
+      "aliases": [
+        "가숭어(유사종)"
+      ],
+      "scientific_name": "Mugil cephalus",
+      "category": "어류",
+      "id_features": "길쭉한 원통형 몸, 회청색 등과 은백색 배, 넓적한 머리, 눈에 투명한 기름막",
+      "eco": "연안과 하구를 무리지어 다니며 수면 위로 뛰어오르기도 함",
+      "season": "겨울~봄(11~4월)",
+      "habitat": "전 연안 하구, 방파제, 내만",
+      "closed_season": null,
+      "min_size": null,
+      "rig": {
+        "method": "훌치기 아닌 찌낚시, 루어(바이브레이션)",
+        "bait": "곤쟁이·빵가루 밑밥, 갯지렁이",
+        "hook": "숭어바늘 7~9호",
+        "tip": "밑밥으로 무리를 모은 뒤 찌낚시. 입이 약해 천천히 끌어오기"
+      },
+      "rarity": 1
+    },
+    {
+      "id": "halfbeak",
+      "name_ko": "학꽁치",
+      "aliases": [
+        "학공치"
+      ],
+      "scientific_name": "Hyporhamphus sajori",
+      "category": "어류",
+      "id_features": "가늘고 긴 은빛 몸, 아래턱이 바늘처럼 길게 튀어나옴(끝이 붉음)",
+      "eco": "수면 가까이 무리지어 다니는 작은 어종",
+      "season": "겨울~봄(11~4월)",
+      "habitat": "동해·남해 방파제, 항구 안",
+      "closed_season": null,
+      "min_size": null,
+      "rig": {
+        "method": "학꽁치 찌채비(구멍찌 소형)",
+        "bait": "크릴, 곤쟁이 밑밥",
+        "hook": "학꽁치 전용 소형바늘 2~3호",
+        "tip": "수면 바로 아래 30cm~1m 층을 노리고 밑밥을 조금씩 계속 뿌리기"
+      },
+      "rarity": 1
+    },
+    {
+      "id": "amberjack",
+      "name_ko": "부시리",
+      "aliases": [
+        "히라스"
+      ],
+      "scientific_name": "Seriola lalandi",
+      "category": "어류",
+      "id_features": "방어와 비슷한 방추형 몸, 노란 세로줄, 위턱 뒤끝이 둥근 형태(방어는 각짐), 가슴지느러미와 배지느러미 길이가 비슷",
+      "eco": "방어보다 따뜻한 물을 좋아하는 대형 회유어. 여름~가을 손맛이 강함",
+      "season": "여름~가을(6~10월)",
+      "habitat": "제주, 남해·동해 남부 먼바다",
+      "closed_season": null,
+      "min_size": null,
+      "rig": {
+        "method": "선상 지깅, 캐스팅(펜슬·포퍼)",
+        "bait": "메탈지그 100~200g, 펜슬베이트",
+        "hook": "어시스트훅, PE 3~5호",
+        "tip": "수면 라이징 때 캐스팅, 평소엔 빠른 저킹 지깅"
+      },
+      "rarity": 4
+    },
+    {
+      "id": "gizzard-shad",
+      "name_ko": "전어",
+      "aliases": [],
+      "scientific_name": "Konosirus punctatus",
+      "category": "어류",
+      "id_features": "은빛 납작한 몸, 아가미 뒤 검은 반점, 등지느러미 마지막 줄기가 실처럼 길게 늘어남",
+      "eco": "연안과 내만을 무리지어 회유. 가을 전어가 유명",
+      "season": "가을(8~10월)",
+      "habitat": "남해·서해 내만, 하구",
+      "closed_season": {
+        "start": "05-01",
+        "end": "07-15",
+        "region_note": "강원특별자치도·경상북도는 제외",
+        "variable": false
+      },
+      "min_size": null,
+      "rig": {
+        "method": "카드채비(사비키)",
+        "bait": "크릴 밑밥",
+        "hook": "카드채비 4~6호",
+        "tip": "밑밥으로 무리를 모은 뒤 카드채비를 천천히 흔들기"
+      },
+      "rarity": 1
+    },
+    {
+      "id": "pacific-cod",
+      "name_ko": "대구",
+      "aliases": [],
+      "scientific_name": "Gadus macrocephalus",
+      "category": "어류",
+      "id_features": "큰 머리와 큰 입, 아래턱에 수염 하나, 등지느러미 3개·뒷지느러미 2개, 갈색 바탕에 얼룩",
+      "eco": "찬물을 좋아하는 대형 어종. 겨울에 산란하러 연안으로 들어옴",
+      "season": "겨울(12~2월)",
+      "habitat": "동해, 남해 동부(진해만·거제) 깊은 바다",
+      "closed_season": {
+        "start": "01-16",
+        "end": "02-15",
+        "region_note": null,
+        "variable": false
+      },
+      "min_size": {
+        "value": 35,
+        "unit": "cm",
+        "measure": "전장",
+        "note": null
+      },
+      "rig": {
+        "method": "선상 지깅, 외줄 채비",
+        "bait": "메탈지그 150~300g, 오징어살",
+        "hook": "어시스트훅 또는 대구바늘 20호 이상",
+        "tip": "깊은 수심 바닥 근처에서 느린 저킹"
+      },
+      "rarity": 3
+    },
+    {
+      "id": "fat-greenling",
+      "name_ko": "노래미",
+      "aliases": [
+        "돌삼치(지역명)"
+      ],
+      "scientific_name": "Hexagrammos agrammus",
+      "category": "어류",
+      "id_features": "쥐노래미와 비슷하지만 옆줄이 1개(쥐노래미는 5개), 꼬리지느러미 끝이 둥근 편, 몸이 더 작음",
+      "eco": "얕은 바위 해안에 사는 소형 정착성 어종",
+      "season": "연중 (봄·가을 활발)",
+      "habitat": "전 연안 갯바위, 방파제 테트라포드",
+      "closed_season": null,
+      "min_size": null,
+      "rig": {
+        "method": "구멍치기, 원투, 지그헤드 루어",
+        "bait": "청갯지렁이, 그럽웜",
+        "hook": "우럭바늘 10~12호, 지그헤드 3~5g",
+        "tip": "테트라포드 틈새 바닥을 짧게 탐색"
       },
       "rarity": 1
     }

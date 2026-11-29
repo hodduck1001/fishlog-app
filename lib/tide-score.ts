@@ -4,6 +4,7 @@
 // 점수 = 기본 50 + 물살 점수(0~35) + 물때 단계 가점(0~15)  → 50~100점
 //
 // ① 어종별 물살 선호 (일반적인 낚시 상식 기준 — 정답은 아니고 경향)
+//    (2026-11-29 34종 개편 때 새 어종 16종도 같은 기준으로 추가 — 아래 SPECIES_PREFERENCE 표)
 //    - weak  "약한 물살 선호": 주꾸미·갑오징어·참문어·조피볼락(우럭)·넙치(광어)·보구치·쥐노래미
 //            선상 바닥낚시 → 봉돌이 바닥에 붙어 있어야 하는데 물살이 세면 채비가 뜨고 흘러서 불리
 //            → 조금 전후 가점
@@ -52,6 +53,23 @@ const SPECIES_PREFERENCE: Record<string, TidePreference> = {
   "horse-mackerel": "steady", // 전갱이
   "spanish-mackerel": "steady", // 삼치
   "black-rockfish": "steady", // 볼락
+  // ── 2026-11-29 species.json 34종 개편 때 추가 (같은 기준: 바닥에서 잡는 정착성 → weak, 조류 타는 갯바위·대형 회유 → strong, 무리 회유 → steady)
+  "marbled-flounder": "weak", // 문치가자미(도다리) — 바닥 원투·선상 가자미 채비
+  "brown-sole": "weak", // 참가자미 — 바닥 선상 카드채비
+  "brown-croaker": "weak", // 민어 — 서해 선상 바닥낚시
+  "conger-eel": "weak", // 붕장어 — 바닥 원투 밤낚시
+  "yellow-croaker": "weak", // 참조기 — 바닥 선상
+  filefish: "weak", // 말쥐치 — 바닥층 선상
+  scorpionfish: "weak", // 쏨뱅이 — 바위틈 구멍치기
+  "fat-greenling": "weak", // 노래미 — 쥐노래미와 같은 바위틈 바닥낚시
+  "pacific-cod": "weak", // 대구 — 깊은 바닥 선상 지깅
+  "largescale-blackfish": "strong", // 벵에돔 — 갯바위 찌낚시, 조류와 밑밥 동조
+  amberjack: "strong", // 부시리 — 방어처럼 조류 좋은 날 지깅·캐스팅
+  "common-squid": "steady", // 살오징어 — 밤 집어등에 모이는 회유
+  "bigfin-reef-squid": "steady", // 무늬오징어 — 에깅, 수온·먹잇감 영향이 큼
+  mullet: "steady", // 숭어 — 무리 회유
+  halfbeak: "steady", // 학꽁치 — 표층 무리 회유
+  "gizzard-shad": "steady", // 전어 — 무리 회유
 };
 
 /** 기본 점수 (조석을 못 불러온 날도 이 점수로 봄) */

@@ -152,7 +152,7 @@ function CatchForm({
   const [lengthCm, setLengthCm] = useState(
     initial?.length_cm != null ? String(initial.length_cm) : "",
   );
-  // 무게 입력: 어류는 g, 연체동물(참문어·주꾸미·갑오징어)은 kg으로 입력받음.
+  // 무게 입력: 어류는 g, 연체동물(species.json category "연체동물" — 문어·주꾸미·오징어류)은 kg으로 입력받음.
   // 입력한 글자와 그때의 단위를 같이 들고 있다가, 어종이 바뀌어 단위가 달라지면 화면에서만 바꿔 보여 줌.
   // DB에는 언제나 weight_g(그램)로 저장 → 기존 기록·통계는 그대로
   const [weightInput, setWeightInput] = useState<{ text: string; unit: WeightUnit }>(() => {
@@ -203,11 +203,13 @@ function CatchForm({
   const inPeriodWarning = seasonWarning?.inPeriod ? seasonWarning : null;
   // 날짜와 상관없이 "이 어종에 금어기가 있는지" 상시 안내 (회색)
   const closedNotice = species ? getClosedSeasonNotice(species) : null;
-  // 어류 → 길이 칸이 기본, 연체동물(문어·주꾸미·갑오징어) → 무게 칸이 기본
+  // 어류 → 길이 칸이 기본, 연체동물(category로 판단) → 무게 칸이 기본
   const defaultMeasure = getDefaultMeasure(species);
   // 다른 쪽 칸은 펼쳤거나 이미 값이 있으면 보여줌 (어종을 바꿔도 입력한 값이 숨지 않게)
+  // 연체동물이라도 길이 금지체장이 있으면(살오징어 외투장 15cm) 방류 경고를 볼 수 있게 길이 칸도 처음부터 보여줌
   const showSecondary =
-    secondaryOpen || (defaultMeasure === "length" ? weightInput.text !== "" : lengthCm !== "");
+    secondaryOpen ||
+    (defaultMeasure === "length" ? weightInput.text !== "" : lengthCm !== "" || minSize?.unit === "cm");
 
   // 지역 드롭다운 목록 (목록에 없는 예전 이름이 저장돼 있으면 그 값도 보이게 맨 뒤에 붙임)
   const provinceOptions = PROVINCES.map((p) => p.name);
@@ -721,7 +723,7 @@ function CatchForm({
 
 type WeightUnit = "g" | "kg";
 
-/** 연체동물(참문어·주꾸미·갑오징어)은 kg, 그 밖은 g */
+/** species.json category가 "연체동물"(참문어·주꾸미·갑오징어·살오징어·무늬오징어 …)이면 kg, 그 밖은 g */
 function weightUnitOf(species: Species | undefined): WeightUnit {
   return species?.category === "연체동물" ? "kg" : "g";
 }

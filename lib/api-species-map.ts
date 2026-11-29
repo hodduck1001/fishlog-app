@@ -14,7 +14,7 @@ export const API_FISH_TO_SPECIES_ID: Record<string, string | null> = {
   농어: "seabass",
   우럭: "rockfish", // 조피볼락
   볼락: "black-rockfish",
-  벵에돔: null, // species.json에 없음
+  벵에돔: "largescale-blackfish", // 2026-11-29 species.json 34종 개편 때 추가돼 연결
   열기: null, // 불볼락 — species.json의 볼락(black-rockfish)과 다른 종이라 연결하지 않음
 };
 

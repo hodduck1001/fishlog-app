@@ -1,6 +1,7 @@
 # 바다낚시지수 API 어종 지원 현황
 
 > 확인일: 2026-11-27 · 확인한 사람: Claude Code (피쉬로그 개발 중 실제 API 호출)
+> 매칭표 갱신: 2026-11-29 (species.json 18종 → 34종, 벵에돔 연결)
 > 코드에서 쓰는 매칭표: [`lib/api-species-map.ts`](../lib/api-species-map.ts)
 
 ## 1. 확인 방법
@@ -50,25 +51,26 @@
 | 농어 | `seabass` | 농어 | ✅ |
 | 우럭 | `rockfish` | 조피볼락(우럭) | ✅ |
 | 볼락 | `black-rockfish` | 볼락 | ✅ |
-| 벵에돔 | — | — | ❌ species.json에 없음 |
+| 벵에돔 | `largescale-blackfish` | 벵에돔 | ✅ (2026-11-29 34종 개편 때 연결) |
 | 열기 | — | — | ❌ 불볼락 (species.json의 볼락과 다른 종이라 연결하지 않음) |
 | 기타어종 | — | — | 사용 안 함 (어종 구분이 없는 지수) |
 | `-` | — | — | 사용 안 함 (예보 없음) |
 
-## 4. species.json 18종 지원 여부
+## 4. species.json 34종 지원 여부
 
-### 낚시지수 지원 (6종)
+### 낚시지수 지원 (7종)
 
 | species id | 어종 | API 이름 | 앱 처리 |
 |---|---|---|---|
-| `black-seabream` | 감성돔 | 감성돔 | 낚시지수 + 이동 시간으로 포인트 추천 |
+| `rockfish` | 조피볼락(우럭) | 우럭 | 낚시지수 + 이동 시간으로 포인트 추천 |
+| `black-seabream` | 감성돔 | 감성돔 | 〃 |
 | `red-seabream` | 참돔 | 참돔 | 〃 |
 | `rock-bream` | 돌돔 | 돌돔 | 〃 |
 | `seabass` | 농어 | 농어 | 〃 |
-| `rockfish` | 조피볼락(우럭) | 우럭 | 〃 |
 | `black-rockfish` | 볼락 | 볼락 | 〃 |
+| `largescale-blackfish` | 벵에돔 | 벵에돔 | 〃 |
 
-### 낚시지수 미지원: 바다 어종 (11종)
+### 낚시지수 미지원: 바다 어종 (26종)
 
 화면에서는 회색 배지 "낚시지수 미제공 어종: 시즌·물때 기반 추천"을 보여 줍니다. 추천은 다음 순서로 합니다 (2026-11-27 조석예보 추가 후):
 
@@ -90,6 +92,21 @@
 | `common-octopus` | 참문어 | 6 |
 | `spanish-mackerel` | 삼치 | 2 |
 | `silver-croaker` | 보구치 | 2 |
+| `marbled-flounder` | 문치가자미 | 4 |
+| `brown-sole` | 참가자미 | 2 |
+| `brown-croaker` | 민어 | 3 |
+| `conger-eel` | 붕장어 | 4 |
+| `yellow-croaker` | 참조기 | 2 |
+| `filefish` | 말쥐치 | 3 |
+| `common-squid` | 살오징어 | 2 |
+| `bigfin-reef-squid` | 무늬오징어 | 4 |
+| `scorpionfish` | 쏨뱅이 | 5 |
+| `mullet` | 숭어 | 4 |
+| `halfbeak` | 학꽁치 | 3 |
+| `amberjack` | 부시리 | 3 |
+| `gizzard-shad` | 전어 | 3 |
+| `pacific-cod` | 대구 | 3 |
+| `fat-greenling` | 노래미 | 4 |
 
 ### 민물 어종 (1종)
 

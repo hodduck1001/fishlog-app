@@ -36,10 +36,14 @@ function toKoreanDate(mmdd: string): string {
   return `${m}월 ${d}일`;
 }
 
-/** date가 start~end 사이인지 ("MM-DD"는 글자 순서 = 날짜 순서라 문자열 비교 가능) */
-function isWithin(date: string, start: string, end: string): boolean {
+/**
+ * date가 금어기 start~end 사이인지 ("MM-DD"는 글자 순서 = 날짜 순서라 문자열 비교 가능)
+ *  - start ≤ end  (참조기 07-01~07-31, 쥐노래미 11-01~12-31) → start ≤ date ≤ end
+ *  - start > end  (문치가자미 12-01~01-31) → 연말~연초에 걸친 기간
+ *                 = 12/01~12/31 또는 01/01~01/31 → date ≥ start 이거나 date ≤ end
+ */
+export function isWithin(date: string, start: string, end: string): boolean {
   if (start <= end) return start <= date && date <= end;
-  // 연도를 넘는 기간(예: 12-01 ~ 02-28)도 대비
   return date >= start || date <= end;
 }
 

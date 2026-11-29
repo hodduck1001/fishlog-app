@@ -2,7 +2,9 @@
 
 // 채비·미끼 입력 콤보박스 (/log/new, 수정 화면)
 //  - 입력칸을 누르면 아래로 목록이 펼쳐짐 (입력칸 위에 겹쳐 떠서 화면 전체가 길어지지 않음)
-//  - 구역 2개: "내가 쓴 것"(내 기록 — 같은 어종 먼저, 많이 쓴 순) / "추천"(species.json rig)
+//  - 구역 2개 (위에서부터): "추천"(species.json rig) / "내가 쓴 것"(내 기록 — 같은 어종 먼저, 많이 쓴 순)
+//    (2026-11-29 요청으로 추천을 위로. 같은 값이 둘 다 있으면 위쪽 "추천"에 "내가 씀" 표시를 달아 한 번만 보여 줌
+//     — 예전처럼 "내가 쓴 것" 쪽에만 두면, 추천을 다 써 본 어종은 추천 구역이 통째로 사라졌음)
 //  - 목록은 최대 높이 안에서만 스크롤
 //  - 글자를 치면 그 글자가 들어간 항목만 보여 줌 (띄어쓰기·대소문자 무시)
 //  - 목록에 없는 값도 그대로 입력 가능 → 저장하면 다음부터 "내가 쓴 것"에 나옴
@@ -30,12 +32,14 @@ export default function GearCombobox({ label, value, onChange, mine, recommended
   const inputRef = useRef<HTMLInputElement>(null);
   const baseId = useId();
 
-  // 목록 만들기: 추천에서 내가 쓴 것과 같은 값은 뺌, 그다음 글자로 거르기
+  // 목록 만들기: "내가 쓴 것"에서 추천과 같은 값은 뺌(추천 쪽에 "내가 씀" 표시), 그다음 글자로 거르기
   const q = normalize(query);
   const matches = (opt: string) => !q || normalize(opt).includes(q);
-  const mineShown = mine.filter(matches);
-  const recShown = recommended.filter((r) => !mine.some((m) => normalize(m) === normalize(r))).filter(matches);
-  const flat = [...mineShown, ...recShown];
+  const usedByMe = new Set(mine.map(normalize));
+  const recKeys = new Set(recommended.map(normalize));
+  const recShown = recommended.filter(matches);
+  const mineShown = mine.filter((m) => !recKeys.has(normalize(m))).filter(matches);
+  const flat = [...recShown, ...mineShown]; // 화면 순서와 같게 (키보드 ↑↓ 순번)
   const optionId = (i: number) => `${baseId}-opt-${i}`;
 
   // 바깥을 누르면 닫기
@@ -96,7 +100,13 @@ export default function GearCombobox({ label, value, onChange, mine, recommended
       }`}
     >
       <span className="w-4 shrink-0 text-sky-700">{opt === value ? "✓" : ""}</span>
-      <span className="min-w-0 break-keep">{opt}</span>
+      <span className="min-w-0 flex-1 break-keep">{opt}</span>
+      {/* 추천 항목 중 내 기록에도 있는 것 */}
+      {i < recShown.length && usedByMe.has(normalize(opt)) && (
+        <span className="shrink-0 rounded bg-emerald-50 px-1.5 py-0.5 text-[11px] font-semibold text-emerald-700">
+          내가 씀
+        </span>
+      )}
     </li>
   );
 
@@ -159,20 +169,20 @@ export default function GearCombobox({ label, value, onChange, mine, recommended
           aria-label={`${label} 목록`}
           className="absolute top-full right-0 left-0 z-30 mt-1 max-h-60 overflow-y-auto overscroll-contain rounded-lg border border-slate-200 bg-white shadow-lg"
         >
-          {mineShown.length > 0 && (
-            <ul role="group" aria-label="내가 쓴 것">
-              <li role="presentation" className="sticky top-0 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-800">
-                내가 쓴 것
-              </li>
-              {mineShown.map((opt, i) => option(opt, i))}
-            </ul>
-          )}
           {recShown.length > 0 && (
             <ul role="group" aria-label="추천">
               <li role="presentation" className="sticky top-0 bg-sky-50 px-3 py-1.5 text-xs font-semibold text-sky-800">
                 추천
               </li>
-              {recShown.map((opt, i) => option(opt, mineShown.length + i))}
+              {recShown.map((opt, i) => option(opt, i))}
+            </ul>
+          )}
+          {mineShown.length > 0 && (
+            <ul role="group" aria-label="내가 쓴 것">
+              <li role="presentation" className="sticky top-0 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-800">
+                내가 쓴 것
+              </li>
+              {mineShown.map((opt, i) => option(opt, recShown.length + i))}
             </ul>
           )}
           {flat.length === 0 && (
