@@ -30,7 +30,7 @@ export type Species = {
   season: string;
   /**
    * 제철 달 (1~12). 포인트 추천의 "지금 제철인지" 판정용.
-   * species.json에 이 칸이 없으면 season 문장에서 코드가 자동으로 만듦 (parseSeasonMonths)
+   * species.json의 season_months를 그대로 씀. 그 칸이 없거나 비어 있는 어종만 season 문장에서 계산 (parseSeasonMonths)
    */
   season_months: number[];
   habitat: string;
@@ -42,7 +42,7 @@ export type Species = {
   rarity: number;
 };
 
-/** species.json에 실제로 들어 있는 모양 (season_months는 없어도 됨) */
+/** species.json에 실제로 들어 있는 모양 (34종 모두 season_months가 있지만, 새 어종을 추가할 때 빠져도 동작하게 선택 칸으로 둠) */
 type RawSpecies = Omit<Species, "season_months"> & { season_months?: number[] };
 
 type SpeciesFile = {
@@ -72,7 +72,9 @@ const SEASON_WORD_MONTHS: [string, number[]][] = [
 /** 지원하는 어종 전체 목록 (species.json에 추가하면 앱 전체에 자동 반영) */
 export const SPECIES: Species[] = data.species.map((s) => ({
   ...s,
-  season_months: s.season_months ?? parseSeasonMonths(s.season),
+  // 1순위: species.json의 season_months / 없거나 빈 배열이면: season 문장에서 계산
+  // (빈 배열을 그대로 쓰면 "제철인 달이 하나도 없음"이 되어 버리므로 계산으로 넘김)
+  season_months: s.season_months?.length ? s.season_months : parseSeasonMonths(s.season),
 }));
 
 /** 법령 출처·확인일 등 메타 정보 */
