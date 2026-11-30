@@ -45,7 +45,7 @@ export type Species = {
 
 /**
  * species.json에 실제로 들어 있는 모양.
- * 34종 모두 season_months·rig.rod가 있지만, 새 어종을 추가할 때 빠져도 동작하게 선택 칸으로 둠
+ * 50종 모두 season_months·rig.rod가 있지만, 새 어종을 추가할 때 빠져도 동작하게 선택 칸으로 둠
  */
 type RawSpecies = Omit<Species, "season_months" | "rig"> & {
   season_months?: number[];

@@ -219,14 +219,18 @@ function CatchForm({
     setCountText(next);
     setCountFromAi(false);
   }
+  // 금지 기준이 체중(g)인 어종(대문어 600g)은 길이가 아니라 무게 칸 값으로 판단
+  const minByWeight = minSize?.unit === "g";
   // 갈치(지)는 법정 기준(항문장 cm)과 단위가 달라 자동 판단하지 않음
   const isUndersized =
-    !isFinger && !!minSize && lengthCm !== "" && lengthNum > 0 && lengthNum <= minSize.value;
+    !isFinger && !!minSize && !minByWeight && lengthCm !== "" && lengthNum > 0 && lengthNum <= minSize.value;
   // 무게: 지금 어종의 단위로 보여 주고(weightText), 저장은 그램(weightGrams)
   const weightUnit = weightUnitOf(species);
   const weightText = convertWeightText(weightInput.text, weightInput.unit, weightUnit);
   const weightGrams =
     weightInput.text === "" ? null : Number(weightInput.text) * (weightInput.unit === "kg" ? 1000 : 1);
+  const isUnderweight =
+    !!minSize && minByWeight && weightGrams !== null && weightGrams > 0 && weightGrams <= minSize.value;
   // 금어기 검사: 기준은 오늘이 아니라 사용자가 입력한 "잡은 날짜·시각"
   // (state가 아니라 매번 계산하는 값이라, 어종·날짜가 바뀌면 자동으로 다시 계산됨)
   const seasonWarning = getCatchSeasonWarning(species, new Date(caughtAt));
@@ -473,7 +477,7 @@ function CatchForm({
           {minSize.unit} 이하는 잡으면 안 돼요.
         </p>
       )}
-      {minSize && !isFinger && (
+      {minSize && !isFinger && !minByWeight && (
         <Hint>
           ⓘ 방류 경고는 최대어 기준이에요. 금지체장({minSize.measure} {minSize.value}
           {minSize.unit}) 이하 개체는 방류 대상이에요.
@@ -543,6 +547,19 @@ function CatchForm({
         className={inputClass}
       />
       {weightGrams !== null && weightGrams > 0 && <Hint>일지 표시: {formatWeight(weightGrams)}</Hint>}
+      {/* 체중 기준 금지(대문어 600g 등): 길이 칸과 같은 방류 경고를 무게 칸에서 */}
+      {isUnderweight && minSize && (
+        <p className="rounded-lg border border-red-300 bg-red-50 p-3 text-sm font-semibold text-red-800">
+          🚫 방류 대상이에요! {withTopic(species?.name_ko ?? "")} {minSize.measure} {minSize.value}
+          {minSize.unit} 이하는 잡으면 안 돼요.
+        </p>
+      )}
+      {minSize && minByWeight && (
+        <Hint>
+          ⓘ 방류 경고는 최대어 기준이에요. 금지체중({minSize.measure} {minSize.value}
+          {minSize.unit}) 이하 개체는 방류 대상이에요.
+        </Hint>
+      )}
     </Section>
   );
 

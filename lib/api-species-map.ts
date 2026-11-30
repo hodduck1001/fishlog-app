@@ -15,7 +15,7 @@ export const API_FISH_TO_SPECIES_ID: Record<string, string | null> = {
   우럭: "rockfish", // 조피볼락
   볼락: "black-rockfish",
   벵에돔: "largescale-blackfish", // 2026-11-29 species.json 34종 개편 때 추가돼 연결
-  열기: null, // 불볼락 — species.json의 볼락(black-rockfish)과 다른 종이라 연결하지 않음
+  열기: "goldeye-rockfish", // 불볼락 (볼락 black-rockfish와는 다른 종). 2026-11-30 species.json 50종 확장 때 추가돼 연결
 };
 
 /** 특정 어종이 아닌 줄: "기타어종"(어종 구분 없는 지수), "-"(예보 없음) */

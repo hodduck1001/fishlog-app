@@ -1,9 +1,9 @@
 {
   "meta": {
-    "description": "피쉬로그 지원 어종 34종 기본 정보 (기능 1·2·3 공통 참조 데이터)",
+    "description": "피쉬로그 지원 어종 50종 기본 정보 (기능 1·2·3 공통 참조 데이터)",
     "legal_source": "수산자원관리법 시행령 [별표 1] 포획·채취 금지 기간·구역 및 수심, [별표 2] 포획·채취금지 체장 또는 체중 (2024.6.4. 개정 내용 기준, 현행 시행 2026.7.1.)",
     "legal_source_url": "https://www.law.go.kr/법령/수산자원관리법시행령",
-    "checked_at": "2026-11-29",
+    "checked_at": "2026-11-30",
     "notes": [
       "closed_season의 start/end는 MM-DD 형식",
       "closed_season은 연도를 넘는 기간이 있음(문치가자미 12-01~01-31). start > end면 연말~연초로 계산해야 함",
@@ -12,7 +12,9 @@
       "season_months는 제철 달(1~12) 목록으로 포인트 추천의 제철 판정에 씀. season 문장을 고치면 season_months도 같이 고칠 것 (칸이 없으면 앱이 season 문장에서 계산)",
       "rig.rod는 추천 낚시대. ' / '로 나눈 여러 개(예: 선상용 / 연안용)는 기록 화면 '사용 낚시대' 추천 목록에 한 줄씩 보임",
       "closed_season.variable=true인 어종은 장관·시도지사 고시로 기간이 달라질 수 있어 앱에서 '확인 필요'로 표시",
-      "eco, rig, season, id_features 필드는 일반 낚시 정보로 작성한 초안이므로 보고서 제출 전 검수 필요"
+      "eco, rig, season, id_features 필드는 일반 낚시 정보로 작성한 초안이므로 보고서 제출 전 검수 필요",
+      "min_size.unit이 'g'이면 체중 기준 (예: 대문어 체중 600g 이하 방류). 기록 화면은 이때 길이 칸이 아니라 무게 칸 값으로 방류 여부를 판단",
+      "불볼락·대문어·낙지·창오징어·도루묵·청어·용가자미·임연수어·옥돔·갯장어·망상어·문절망둑·보리멸·긴꼬리벵에돔·잿방어·양태 16종은 2026-11-30에 추가 (species_additions.json에서 합침)"
     ]
   },
   "species": [
@@ -993,6 +995,424 @@
         "rod": "구멍치기용 짧은 대 / 라이트 루어대"
       },
       "rarity": 1
+    },
+    {
+      "id": "goldeye-rockfish",
+      "name_ko": "불볼락",
+      "aliases": [
+        "열기"
+      ],
+      "scientific_name": "Sebastes thompsoni",
+      "category": "어류",
+      "id_features": "붉은빛이 도는 볼락형 몸, 등에 흐린 갈색 무늬 4~5개, 큰 눈, 볼락보다 몸이 붉고 날씬함",
+      "eco": "남해 깊은 암초 위에 큰 무리를 지어 사는 볼락류. 선상 카드채비로 여러 마리를 한 번에 낚음",
+      "season": "겨울~봄(11~4월)",
+      "season_months": [11, 12, 1, 2, 3, 4],
+      "habitat": "남해·동해 남부 수심 40~100m 암초",
+      "closed_season": null,
+      "min_size": null,
+      "rig": {
+        "method": "선상 열기 카드채비(외줄 다단)",
+        "bait": "크릴, 오징어살 작게, 카드채비 루어",
+        "hook": "볼락바늘 8~10호 다단, 봉돌 60~100호",
+        "tip": "바닥 확인 후 2~3m 띄워 천천히 감으며 여러 마리 입질을 기다리기",
+        "rod": "선상 열기대·우럭대 겸용(1.8~2.4m)"
+      },
+      "rarity": 2
+    },
+    {
+      "id": "giant-octopus",
+      "name_ko": "대문어",
+      "aliases": [
+        "피문어"
+      ],
+      "scientific_name": "Enteroctopus dofleini",
+      "category": "연체동물",
+      "id_features": "참문어보다 훨씬 큰 몸집, 붉은 갈색 피부에 주름, 다리가 굵고 길며 수 kg 이상 자람",
+      "eco": "동해 차가운 바다에 사는 대형 문어. 바위틈과 모래 바닥을 오가며 게·조개를 먹음",
+      "season": "겨울~봄(11~4월)",
+      "season_months": [11, 12, 1, 2, 3, 4],
+      "habitat": "동해 수심 20~100m 암반·모래 바닥",
+      "closed_season": null,
+      "min_size": {
+        "value": 600,
+        "unit": "g",
+        "measure": "체중",
+        "note": null
+      },
+      "rig": {
+        "method": "선상 대문어 채비(문어 에기·텐야)",
+        "bait": "돼지비계, 게, 대형 문어 에기",
+        "hook": "문어 전용 대형 바늘, 봉돌 40~80호",
+        "tip": "바닥을 끌다가 무게가 느껴지면 바로 강하게 들어올려 바닥에서 떼어내기",
+        "rod": "대문어 전용 선상대(허리가 강한 대)"
+      },
+      "rarity": 3
+    },
+    {
+      "id": "long-arm-octopus",
+      "name_ko": "낙지",
+      "aliases": [
+        "세발낙지(작은 것)"
+      ],
+      "scientific_name": "Octopus minor",
+      "category": "연체동물",
+      "id_features": "가늘고 긴 다리 8개, 몸통이 작고 길쭉함, 회갈색~붉은빛, 참문어보다 다리가 훨씬 가늚",
+      "eco": "서해·남해 갯벌과 펄 바닥에 굴을 파고 사는 연체동물",
+      "season": "가을(9~11월)",
+      "season_months": [9, 10, 11],
+      "habitat": "서해·남해 갯벌, 펄 바닥 선상·워킹",
+      "closed_season": {
+        "start": "06-01",
+        "end": "06-30",
+        "region_note": "시·도지사가 4월 1일~9월 30일 중 1개월 이상을 지역별로 따로 고시하면 그 기간",
+        "variable": true
+      },
+      "min_size": null,
+      "rig": {
+        "method": "선상 낙지 채비, 워킹(갯벌·방파제) 낙지 에기",
+        "bait": "낙지 에기, 낙지 전용 루어",
+        "hook": "에기 일체형 바늘, 봉돌 10~20호",
+        "tip": "바닥을 끌듯 천천히 움직이다 무게감이 오면 천천히 감기",
+        "rod": "쭈꾸미·낙지 겸용 베이트대(1.6~1.9m)"
+      },
+      "rarity": 2
+    },
+    {
+      "id": "swordtip-squid",
+      "name_ko": "창오징어",
+      "aliases": [
+        "한치"
+      ],
+      "scientific_name": "Uroteuthis edulis",
+      "category": "연체동물",
+      "id_features": "가늘고 긴 몸통, 다리가 짧은 편, 몸통 끝 지느러미가 마름모꼴로 길게 붙음, 반투명 붉은빛",
+      "eco": "따뜻한 바다를 회유하는 오징어. 여름 밤 집어등 아래로 모여 '한치 낚시'로 유명",
+      "season": "여름(6~9월) 밤",
+      "season_months": [6, 7, 8, 9],
+      "habitat": "제주, 남해·동해 남부 연안 밤바다",
+      "closed_season": null,
+      "min_size": null,
+      "rig": {
+        "method": "선상 한치 채비(이카메탈·오모리그), 에깅",
+        "bait": "이카메탈 10~20호, 스테(에기)",
+        "hook": "오징어 뿔 일체형 바늘",
+        "tip": "집어등 아래 수심층을 찾아 천천히 올리며 가볍게 흔들기",
+        "rod": "한치 전용 선상대·이카메탈 로드"
+      },
+      "rarity": 2
+    },
+    {
+      "id": "sailfin-sandfish",
+      "name_ko": "도루묵",
+      "aliases": [
+        "은어바지(지역명)"
+      ],
+      "scientific_name": "Arctoscopus japonicus",
+      "category": "어류",
+      "id_features": "비늘 없는 은갈색 몸, 크게 위로 향한 입, 등에 갈색 물결무늬, 겨울에 배에 알이 가득함",
+      "eco": "동해 깊은 바다에 살다 겨울 산란기에 연안 해조류 지대로 몰려옴",
+      "season": "겨울(11~12월)",
+      "season_months": [11, 12],
+      "habitat": "동해 방파제, 항구 안",
+      "closed_season": null,
+      "min_size": {
+        "value": 11,
+        "unit": "cm",
+        "measure": "전장",
+        "note": null
+      },
+      "rig": {
+        "method": "방파제 카드채비, 훌치기 아닌 찌낚시",
+        "bait": "카드채비 루어, 크릴",
+        "hook": "카드채비 6~8호, 봉돌 5~10호",
+        "tip": "산란기 해조류 주변을 노리고 카드채비를 천천히 흔들기 (알배기 남획 주의)",
+        "rod": "원투대·릴찌대(3~4m)"
+      },
+      "rarity": 1
+    },
+    {
+      "id": "pacific-herring",
+      "name_ko": "청어",
+      "aliases": [],
+      "scientific_name": "Clupea pallasii",
+      "category": "어류",
+      "id_features": "푸른 등과 은백색 배의 날씬한 몸, 작은 비늘이 잘 벗겨짐, 배 가장자리가 매끈함",
+      "eco": "찬물을 좋아하는 회유성 어종. 겨울에 동해 연안으로 무리지어 들어옴",
+      "season": "겨울(12~2월)",
+      "season_months": [12, 1, 2],
+      "habitat": "동해 방파제, 연안 표층",
+      "closed_season": null,
+      "min_size": {
+        "value": 20,
+        "unit": "cm",
+        "measure": "전장",
+        "note": null
+      },
+      "rig": {
+        "method": "카드채비(사비키)",
+        "bait": "카드채비 루어, 크릴 밑밥",
+        "hook": "카드채비 6~8호",
+        "tip": "무리가 들어오면 표층~중층에서 카드채비를 흔들기",
+        "rod": "원투대·릴찌대(3~4m)"
+      },
+      "rarity": 2
+    },
+    {
+      "id": "pointhead-flounder",
+      "name_ko": "용가자미",
+      "aliases": [
+        "어구가자미"
+      ],
+      "scientific_name": "Hippoglossoides pinetorum",
+      "category": "어류",
+      "id_features": "길쭉한 가자미형 몸, 눈이 오른쪽, 입이 큰 편, 몸빛이 연한 갈색으로 무늬가 거의 없음",
+      "eco": "동해 깊은 모래펄 바닥에 사는 가자미류",
+      "season": "겨울~봄(12~4월)",
+      "season_months": [12, 1, 2, 3, 4],
+      "habitat": "동해 수심 50~200m 모래펄 바닥",
+      "closed_season": null,
+      "min_size": {
+        "value": 20,
+        "unit": "cm",
+        "measure": "전장",
+        "note": null
+      },
+      "rig": {
+        "method": "선상 가자미 카드채비(외줄 다단)",
+        "bait": "청갯지렁이, 홍갯지렁이",
+        "hook": "가자미바늘 10~12호, 봉돌 50~80호",
+        "tip": "바닥에 봉돌을 붙이고 살살 고패질",
+        "rod": "가자미 선상대(1.8~2.1m)"
+      },
+      "rarity": 2
+    },
+    {
+      "id": "atka-mackerel",
+      "name_ko": "임연수어",
+      "aliases": [
+        "이면수"
+      ],
+      "scientific_name": "Pleurogrammus azonus",
+      "category": "어류",
+      "id_features": "길쭉한 몸에 노란빛~회갈색 바탕, 몸통에 굵은 검은 가로띠 5~6개, 꼬리지느러미가 깊게 갈라짐",
+      "eco": "동해 북부 찬물에 사는 어종. 겨울~봄에 연안으로 접근",
+      "season": "겨울~봄(12~4월)",
+      "season_months": [12, 1, 2, 3, 4],
+      "habitat": "동해 북부 암초 주변, 방파제",
+      "closed_season": null,
+      "min_size": null,
+      "rig": {
+        "method": "선상 카드채비, 방파제 찌낚시",
+        "bait": "오징어살, 청갯지렁이, 카드채비",
+        "hook": "카드채비 8~10호, 봉돌 30~60호",
+        "tip": "암초 주변 중층~바닥층을 고패질로 탐색",
+        "rod": "선상 외줄대·원투대"
+      },
+      "rarity": 3
+    },
+    {
+      "id": "red-tilefish",
+      "name_ko": "옥돔",
+      "aliases": [
+        "오토미(일본명)"
+      ],
+      "scientific_name": "Branchiostegus japonicus",
+      "category": "어류",
+      "id_features": "분홍빛이 도는 붉은 몸, 이마가 둥글고 높음, 눈 아래 은백색 삼각 무늬, 꼬리에 노란 세로줄",
+      "eco": "제주 남쪽 깊은 모래펄 바닥에 굴을 파고 사는 고급 어종",
+      "season": "가을~봄(10~4월)",
+      "season_months": [10, 11, 12, 1, 2, 3, 4],
+      "habitat": "제주 남쪽 수심 50~150m 모래펄 바닥",
+      "closed_season": {
+        "start": "07-21",
+        "end": "08-20",
+        "region_note": null,
+        "variable": false
+      },
+      "min_size": null,
+      "rig": {
+        "method": "선상 옥돔 채비(외줄 다단)",
+        "bait": "오징어살, 꽁치살",
+        "hook": "옥돔바늘 13~15호, 봉돌 80~150호",
+        "tip": "깊은 바닥에 봉돌을 붙이고 천천히 고패질",
+        "rod": "옥돔 선상대(중대형 부하, 전동릴 사용 많음)"
+      },
+      "rarity": 4
+    },
+    {
+      "id": "daggertooth-pike-conger",
+      "name_ko": "갯장어",
+      "aliases": [
+        "하모"
+      ],
+      "scientific_name": "Muraenesox cinereus",
+      "category": "어류",
+      "id_features": "뱀처럼 긴 몸, 붕장어보다 입이 크고 날카로운 송곳니가 늘어섬, 몸빛이 회갈색으로 흰 점 없음",
+      "eco": "여름에 남해 연안으로 들어오는 대형 장어류. 이빨이 매우 날카로움",
+      "season": "여름(6~9월) 밤",
+      "season_months": [6, 7, 8, 9],
+      "habitat": "남해(여수·고흥) 연안, 갯바위 밤낚시",
+      "closed_season": null,
+      "min_size": {
+        "value": 40,
+        "unit": "cm",
+        "measure": "전장",
+        "note": null
+      },
+      "rig": {
+        "method": "원투·선상 밤낚시(와이어 목줄)",
+        "bait": "고등어살, 전어살",
+        "hook": "장어바늘 15~18호, 와이어 목줄",
+        "tip": "입질 후 충분히 삼키게 기다렸다가 챔질, 맨손으로 입 주변을 잡지 말 것",
+        "rod": "원투대(4~4.5m)·선상대"
+      },
+      "rarity": 3,
+      "special_note": "이빨이 매우 날카로워 물리면 크게 다칠 수 있음. 바늘을 뺄 때 집게 사용"
+    },
+    {
+      "id": "surfperch",
+      "name_ko": "망상어",
+      "aliases": [
+        "망사리"
+      ],
+      "scientific_name": "Ditrema temminckii",
+      "category": "어류",
+      "id_features": "납작한 타원형 몸, 회청색~갈색, 입이 작고 눈 아래 검은 줄무늬, 꼬리지느러미가 깊게 갈라짐",
+      "eco": "새끼를 낳는 난태생 어종. 방파제와 해조류 주변에 무리지어 삶",
+      "season": "겨울~봄(11~4월)",
+      "season_months": [11, 12, 1, 2, 3, 4],
+      "habitat": "전 연안 방파제, 테트라포드, 해조류 지대",
+      "closed_season": null,
+      "min_size": null,
+      "rig": {
+        "method": "찌낚시, 민장대",
+        "bait": "크릴, 청갯지렁이",
+        "hook": "망상어바늘 5~7호",
+        "tip": "해조류 근처 중층을 노리고 밑밥을 조금씩 뿌리기",
+        "rod": "민장대·릴찌대(3~4m)"
+      },
+      "rarity": 1
+    },
+    {
+      "id": "yellowfin-goby",
+      "name_ko": "문절망둑",
+      "aliases": [
+        "망둥어",
+        "문저리"
+      ],
+      "scientific_name": "Acanthogobius flavimanus",
+      "category": "어류",
+      "id_features": "길쭉한 원통형 몸, 큰 머리와 두툼한 입술, 눈이 머리 위쪽에 붙음, 배지느러미가 빨판 모양",
+      "eco": "서해 갯벌과 하구에 많은 망둑어류. 가을에 살이 올라 낚시인이 많음",
+      "season": "가을(9~11월)",
+      "season_months": [9, 10, 11],
+      "habitat": "서해 하구, 갯벌 수로, 방파제",
+      "closed_season": null,
+      "min_size": null,
+      "rig": {
+        "method": "원투낚시, 민장대 바닥낚시",
+        "bait": "청갯지렁이, 오징어살",
+        "hook": "망둥어바늘 8~10호, 봉돌 3~10호",
+        "tip": "바닥에 채비를 두고 살짝 끌어주면 입질이 잦음",
+        "rod": "원투대·민장대"
+      },
+      "rarity": 1
+    },
+    {
+      "id": "japanese-whiting",
+      "name_ko": "보리멸",
+      "aliases": [
+        "모래무지(오인)"
+      ],
+      "scientific_name": "Sillago japonica",
+      "category": "어류",
+      "id_features": "가늘고 긴 원통형 몸, 연한 황갈색~은빛, 뾰족한 주둥이, 등지느러미 2개",
+      "eco": "맑은 모래 해변에 무리지어 사는 어종. 원투낚시 대표 대상어",
+      "season": "여름~가을(6~10월)",
+      "season_months": [6, 7, 8, 9, 10],
+      "habitat": "남해·동해 남부 모래 해변, 방파제 모래 바닥",
+      "closed_season": null,
+      "min_size": null,
+      "rig": {
+        "method": "원투낚시(편대·카드 원투 채비)",
+        "bait": "청갯지렁이",
+        "hook": "보리멸바늘 6~8호, 봉돌 15~25호",
+        "tip": "멀리 던진 뒤 천천히 끌어오며 모래 바닥의 입질 확인",
+        "rod": "원투대(4~4.5m)"
+      },
+      "rarity": 2
+    },
+    {
+      "id": "longfin-blackfish",
+      "name_ko": "긴꼬리벵에돔",
+      "aliases": [],
+      "scientific_name": "Girella melanichthys",
+      "category": "어류",
+      "id_features": "벵에돔과 비슷하지만 꼬리지느러미 가장자리가 검고 길게 늘어짐, 아가미 뚜껑 가장자리가 검음, 몸이 더 날씬함",
+      "eco": "벵에돔보다 따뜻하고 물살이 센 곳을 좋아함. 손맛이 강해 인기",
+      "season": "여름~가을(6~11월)",
+      "season_months": [6, 7, 8, 9, 10, 11],
+      "habitat": "제주, 남해 원도권 갯바위",
+      "closed_season": null,
+      "min_size": null,
+      "rig": {
+        "method": "전유동·반유동 찌낚시",
+        "bait": "크릴, 밑밥",
+        "hook": "벵에돔바늘 5~7호, 목줄 1.5~2.5호",
+        "tip": "벵에돔과 같이 상층에 띄워 노리되 목줄을 조금 굵게",
+        "rod": "벵에돔 찌낚시대 1~1.5호 5.3m"
+      },
+      "rarity": 4
+    },
+    {
+      "id": "greater-amberjack",
+      "name_ko": "잿방어",
+      "aliases": [
+        "간빠치(일본명)"
+      ],
+      "scientific_name": "Seriola dumerili",
+      "category": "어류",
+      "id_features": "방어류 중 체고가 가장 높음, 눈 위에서 등지느러미로 비스듬한 검은 띠, 갈색이 도는 등",
+      "eco": "따뜻한 바다의 대형 회유어. 바닥 가까이에서 먹이를 쫓음",
+      "season": "여름~가을(7~11월)",
+      "season_months": [7, 8, 9, 10, 11],
+      "habitat": "제주, 남해 먼바다 암초",
+      "closed_season": null,
+      "min_size": null,
+      "rig": {
+        "method": "선상 지깅, 생미끼 낚시",
+        "bait": "메탈지그 150~300g",
+        "hook": "어시스트훅, PE 4~6호",
+        "tip": "바닥 가까이에서 빠른 저킹. 걸리면 암초로 파고드니 드랙 조절",
+        "rod": "지깅 전용대(헤비)"
+      },
+      "rarity": 5
+    },
+    {
+      "id": "flathead",
+      "name_ko": "양태",
+      "aliases": [
+        "장대"
+      ],
+      "scientific_name": "Platycephalus indicus",
+      "category": "어류",
+      "id_features": "위아래로 납작하고 넓은 머리, 길쭉한 몸, 꼬리지느러미에 검은 가로줄 무늬, 갈색 바탕",
+      "eco": "모래펄 바닥에 몸을 묻고 매복하는 어종. 광어 루어에 같이 잘 잡힘",
+      "season": "여름~가을(6~10월)",
+      "season_months": [6, 7, 8, 9, 10],
+      "habitat": "서해·남해 모래펄 바닥",
+      "closed_season": null,
+      "min_size": null,
+      "rig": {
+        "method": "다운샷·지그헤드 루어, 원투",
+        "bait": "섀드웜, 청갯지렁이",
+        "hook": "웜훅 1/0, 지그헤드 10~20g",
+        "tip": "광어처럼 바닥을 찍고 천천히 끌기",
+        "rod": "광어 다운샷대·쇼어 루어대"
+      },
+      "rarity": 2,
+      "special_note": "머리와 아가미뚜껑 가시가 날카로워 맨손으로 잡을 때 주의"
     }
   ]
 }

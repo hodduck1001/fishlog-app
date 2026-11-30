@@ -1,7 +1,7 @@
 # 바다낚시지수 API 어종 지원 현황
 
 > 확인일: 2026-11-27 · 확인한 사람: Claude Code (피쉬로그 개발 중 실제 API 호출)
-> 매칭표 갱신: 2026-11-29 (species.json 18종 → 34종, 벵에돔 연결)
+> 매칭표 갱신: 2026-11-29 (species.json 18종 → 34종, 벵에돔 연결), 2026-11-30 (34종 → 50종, 열기(불볼락) 연결)
 > 코드에서 쓰는 매칭표: [`lib/api-species-map.ts`](../lib/api-species-map.ts)
 
 ## 1. 확인 방법
@@ -52,13 +52,13 @@
 | 우럭 | `rockfish` | 조피볼락(우럭) | ✅ |
 | 볼락 | `black-rockfish` | 볼락 | ✅ |
 | 벵에돔 | `largescale-blackfish` | 벵에돔 | ✅ (2026-11-29 34종 개편 때 연결) |
-| 열기 | — | — | ❌ 불볼락 (species.json의 볼락과 다른 종이라 연결하지 않음) |
+| 열기 | `goldeye-rockfish` | 불볼락(열기) | ✅ (2026-11-30 50종 확장 때 연결. 볼락 `black-rockfish`와는 다른 종) |
 | 기타어종 | — | — | 사용 안 함 (어종 구분이 없는 지수) |
 | `-` | — | — | 사용 안 함 (예보 없음) |
 
-## 4. species.json 34종 지원 여부
+## 4. species.json 50종 지원 여부
 
-### 낚시지수 지원 (7종)
+### 낚시지수 지원 (8종)
 
 | species id | 어종 | API 이름 | 앱 처리 |
 |---|---|---|---|
@@ -69,8 +69,9 @@
 | `seabass` | 농어 | 농어 | 〃 |
 | `black-rockfish` | 볼락 | 볼락 | 〃 |
 | `largescale-blackfish` | 벵에돔 | 벵에돔 | 〃 |
+| `goldeye-rockfish` | 불볼락(열기) | 열기 | 〃 (2026-11-30 추가) |
 
-### 낚시지수 미지원: 바다 어종 (26종)
+### 낚시지수 미지원: 바다 어종 (41종)
 
 화면에서는 회색 배지 "낚시지수 미제공 어종: 시즌·물때 기반 추천"을 보여 줍니다. 추천은 다음 순서로 합니다 (2026-11-27 조석예보 추가 후):
 
@@ -112,6 +113,23 @@
 | `gizzard-shad` | 전어 | 3 |
 | `pacific-cod` | 대구 | 3 |
 | `fat-greenling` | 노래미 | 4 |
+| `giant-octopus` | 대문어 | 2 |
+| `long-arm-octopus` | 낙지 | 3 |
+| `swordtip-squid` | 창오징어(한치) | 3 |
+| `sailfin-sandfish` | 도루묵 | 2 |
+| `pacific-herring` | 청어 | 3 |
+| `pointhead-flounder` | 용가자미 | 2 |
+| `atka-mackerel` | 임연수어 | 2 |
+| `red-tilefish` | 옥돔 | 2 |
+| `daggertooth-pike-conger` | 갯장어 | 3 |
+| `surfperch` | 망상어 | 5 |
+| `yellowfin-goby` | 문절망둑(망둥어) | 4 |
+| `japanese-whiting` | 보리멸 | 4 |
+| `longfin-blackfish` | 긴꼬리벵에돔 | 2 |
+| `greater-amberjack` | 잿방어 | 2 |
+| `flathead` | 양태 | 4 |
+
+(표의 대문어~양태 15종은 2026-11-30 species.json 50종 확장 때 추가. 출항지 수는 같은 날 harbors.json에 넣은 값)
 
 ### 민물 어종 (1종)
 

@@ -23,7 +23,9 @@
         "cuttlefish",
         "marbled-flounder",
         "mullet",
-        "fat-greenling"
+        "fat-greenling",
+        "yellowfin-goby",
+        "flathead"
       ]
     },
     {
@@ -41,7 +43,10 @@
         "cuttlefish",
         "brown-croaker",
         "mullet",
-        "fat-greenling"
+        "fat-greenling",
+        "long-arm-octopus",
+        "yellowfin-goby",
+        "flathead"
       ]
     },
     {
@@ -60,7 +65,9 @@
         "seabass",
         "silver-croaker",
         "mullet",
-        "gizzard-shad"
+        "gizzard-shad",
+        "yellowfin-goby",
+        "flathead"
       ]
     },
     {
@@ -79,7 +86,10 @@
         "silver-croaker",
         "brown-croaker",
         "conger-eel",
-        "yellow-croaker"
+        "yellow-croaker",
+        "long-arm-octopus",
+        "yellowfin-goby",
+        "flathead"
       ]
     },
     {
@@ -94,7 +104,8 @@
         "webfoot-octopus",
         "common-octopus",
         "brown-croaker",
-        "yellow-croaker"
+        "yellow-croaker",
+        "long-arm-octopus"
       ]
     },
     {
@@ -107,7 +118,8 @@
       "species": [
         "common-octopus",
         "hairtail",
-        "red-seabream"
+        "red-seabream",
+        "daggertooth-pike-conger"
       ]
     },
     {
@@ -125,7 +137,9 @@
         "black-seabream",
         "conger-eel",
         "scorpionfish",
-        "gizzard-shad"
+        "gizzard-shad",
+        "goldeye-rockfish",
+        "daggertooth-pike-conger"
       ]
     },
     {
@@ -144,7 +158,10 @@
         "bigfin-reef-squid",
         "largescale-blackfish",
         "scorpionfish",
-        "gizzard-shad"
+        "gizzard-shad",
+        "goldeye-rockfish",
+        "surfperch",
+        "japanese-whiting"
       ]
     },
     {
@@ -164,7 +181,10 @@
         "filefish",
         "largescale-blackfish",
         "scorpionfish",
-        "rock-bream"
+        "rock-bream",
+        "goldeye-rockfish",
+        "daggertooth-pike-conger",
+        "surfperch"
       ]
     },
     {
@@ -185,7 +205,11 @@
         "scorpionfish",
         "amberjack",
         "pacific-cod",
-        "rock-bream"
+        "rock-bream",
+        "goldeye-rockfish",
+        "swordtip-squid",
+        "japanese-whiting",
+        "greater-amberjack"
       ]
     },
     {
@@ -204,7 +228,11 @@
         "conger-eel",
         "scorpionfish",
         "mullet",
-        "halfbeak"
+        "halfbeak",
+        "goldeye-rockfish",
+        "pacific-herring",
+        "surfperch",
+        "japanese-whiting"
       ]
     },
     {
@@ -225,7 +253,14 @@
         "halfbeak",
         "amberjack",
         "pacific-cod",
-        "fat-greenling"
+        "fat-greenling",
+        "giant-octopus",
+        "sailfin-sandfish",
+        "pacific-herring",
+        "pointhead-flounder",
+        "atka-mackerel",
+        "surfperch",
+        "japanese-whiting"
       ]
     },
     {
@@ -244,7 +279,13 @@
         "common-squid",
         "halfbeak",
         "pacific-cod",
-        "fat-greenling"
+        "fat-greenling",
+        "giant-octopus",
+        "sailfin-sandfish",
+        "pacific-herring",
+        "pointhead-flounder",
+        "atka-mackerel",
+        "surfperch"
       ]
     },
     {
@@ -261,7 +302,10 @@
         "horse-mackerel",
         "bigfin-reef-squid",
         "largescale-blackfish",
-        "rock-bream"
+        "rock-bream",
+        "swordtip-squid",
+        "red-tilefish",
+        "longfin-blackfish"
       ]
     },
     {
@@ -278,7 +322,11 @@
         "bigfin-reef-squid",
         "largescale-blackfish",
         "amberjack",
-        "rock-bream"
+        "rock-bream",
+        "swordtip-squid",
+        "red-tilefish",
+        "longfin-blackfish",
+        "greater-amberjack"
       ]
     }
   ]
