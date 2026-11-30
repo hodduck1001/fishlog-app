@@ -1,8 +1,9 @@
 "use client";
 
 // 물때 설명 ⓘ 버튼 + 팝업 (사리(대조기)·조금(소조기)·중간 물때, 해당하는 칸은 강조). 바깥을 누르거나 Esc를 누르면 닫힘
-//  - TideInfo: 카드의 "🌊 물때 ⓘ 사리(대조기)" 항목 (바다낚시지수 API의 물때 "대조기"를 tideLabel로 바꿔 표시)
-//  - 조석 상자(tide-box.tsx)의 "물살 ⓘ"에서도 같은 팝업을 씀
+//  - TideInfo: 카드 데이터 칸의 "🌊 물때 ⓘ 사리(대조기)" 항목. 조석을 못 불러온 카드에서만 씀
+//    (조석이 있으면 물때는 조석 상자에 "12물 · 중간 물때" 한 줄로 합쳐서 보여 줌)
+//  - 조석 상자(tide-box.tsx)의 "물때 ⓘ", "물살 ⓘ"에서도 같은 팝업을 씀
 
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { TIDE_INFO, getTideKind, tideLabel, type TideKind } from "@/lib/tide";

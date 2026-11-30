@@ -97,6 +97,9 @@ const STYLE_LABEL: Record<TidePreference, string> = {
   steady: "회유어 낚시",
 };
 
+/** 이유 문장에 쓰는 물살 표기 (화면의 조석 상자 tide-box.tsx와 같은 말) */
+const STRENGTH_TEXT: Record<TideStrength, string> = { 강함: "강한 편", 보통: "보통", 약함: "약한 편" };
+
 export type TideScore = { score: number; reason: string };
 
 /** 하루 물때·물살 → 점수와 이유 한 줄 */
@@ -110,9 +113,11 @@ export function scoreTideDay(
   const bonus = BONUS_PHASES[pref].includes(day.phase) ? PHASE_BONUS : 0;
   const score = TIDE_SCORE_BASE + STRENGTH_POINTS[pref][strength] + bonus;
 
+  // 이유 문장 (점수 계산과 무관한 표시 문구). 물살은 음력 물때와 따로 "같은 지점 앞으로 7일 중 상대 비교"라서
+  // "조금(소조기) 전후 · 물살 강함"처럼 서로 반대로 읽히지 않게 기준을 붙여 씀
   const when = day.smallRange
     ? `${PHASE_LABEL[day.phase]} · 조차가 작은 바다라 물살 영향 적음`
-    : `${PHASE_LABEL[day.phase]} · 물살 ${day.strength}`;
+    : `${PHASE_LABEL[day.phase]} · 물살 ${STRENGTH_TEXT[day.strength]}(앞으로 7일 기준)`;
   const verdict = score >= 85 ? "유리해요" : score >= 70 ? "무난해요" : "불리할 수 있어요";
   return { score, reason: `${when} → ${speciesName} ${STYLE_LABEL[pref]}에 ${verdict}` };
 }

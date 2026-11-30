@@ -1,5 +1,6 @@
-// 추천 포인트 카드 1장: 포인트명, 날짜·시간대, 낚시지수(5단계 색상), 물때(ⓘ 설명 팝업)·파고·수온, 조석(만조·간조·물살),
+// 추천 포인트 카드 1장: 포인트명, 날짜·시간대, 낚시지수(5단계 색상), 파고·수온, 조석(만조·간조·물살·물때 한 줄 "12물 · 중간 물때"),
 // 이동(직선거리·차 이동거리·걸리는 시간, 섬이면 차 + 배 2단계 + 카카오맵 길찾기 링크), 출항지, AI 공략법
+// 같은 정보는 카드 안에서 한 번만: 물때는 조석 상자에만 (조석을 못 불러온 경우에만 위쪽 데이터 칸에 바다낚시지수 물때를 대신 표시)
 
 import type { DriveInfo, GradeLevel, RecommendedSpot, UserLocation } from "@/lib/spots-types";
 import { formatDateKeyShort } from "@/lib/date-utils";
@@ -65,9 +66,9 @@ export default function SpotCard({
         </p>
       )}
 
-      {/* 데이터 (바다낚시지수 원본 값) */}
+      {/* 데이터 (바다낚시지수 원본 값) — 물때는 아래 조석 상자에 합쳐서 보여 주므로 여기서는 뺌 */}
       <dl className="grid grid-cols-2 gap-x-3 gap-y-1.5 rounded-lg bg-sky-50 p-3 text-sm">
-        <TideInfo tide={spot.tide} />
+        {!spot.tideDay && <TideInfo tide={spot.tide} />}
         <Item label="〰️ 파고" value={spot.waveHeight} />
         <Item label="🌡️ 수온" value={spot.waterTemp} />
         {spot.harbor && (
@@ -85,8 +86,8 @@ export default function SpotCard({
         )}
       </dl>
 
-      {/* 조석: 만조·간조 시각, 음력 물때, 물살 (조석예보 API, 못 불러오면 생략) */}
-      {spot.tideDay && <TideBox tideDay={spot.tideDay} />}
+      {/* 조석: 만조·간조 시각, 물때 한 줄, 물살 (조석예보 API, 못 불러오면 생략) */}
+      {spot.tideDay && <TideBox tideDay={spot.tideDay} tide={spot.tide} />}
 
       {/* 이동: 직선거리 · 차 이동거리 · 걸리는 시간 (기준 위치가 있을 때만) */}
       {(spot.distanceKm !== null || spot.drive) && (
