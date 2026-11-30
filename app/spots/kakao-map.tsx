@@ -123,6 +123,8 @@ export default function KakaoMap({
       })
       .catch((err: unknown) => {
         if (!cancelled) setError(err instanceof Error ? err.message : "지도를 불러오지 못했어요");
+        // 개발자용 안내는 화면 대신 콘솔에 (지도 키에 이 사이트 도메인이 등록돼 있어야 함)
+        console.warn("카카오 지도를 불러오지 못했어요. Kakao Developers 콘솔에 이 사이트 도메인이 등록돼 있는지 확인하세요.", err);
       });
 
     return () => {
@@ -135,9 +137,7 @@ export default function KakaoMap({
     return (
       <div className="rounded-md border border-ink-200 p-4 text-center text-sm text-ink-600">
         🗺️ 지도를 불러오지 못했어요.
-        <span className="mt-1 block text-xs text-ink-500">
-          카카오 개발자 콘솔에 이 사이트 주소(예: http://localhost:3000)가 등록돼 있는지 확인해 주세요.
-        </span>
+        <span className="mt-1 block text-xs text-ink-500">추천 목록은 아래에서 그대로 볼 수 있어요. 잠시 뒤 새로고침해 보세요.</span>
       </div>
     );
   }
@@ -145,7 +145,7 @@ export default function KakaoMap({
   return (
     <div className="overflow-hidden rounded-md border border-ink-200">
       <div ref={containerRef} className="h-72 w-full bg-ink-100" />
-      <p className="border-t border-ink-200 bg-surface px-3 py-1.5 text-xs text-ink-500">
+      <p className="border-t border-ink-200 bg-surface px-3 py-2 text-xs text-ink-500">
         <span className="font-semibold text-ink-700">●</span> {me?.label ?? "내 위치"} ·{" "}
         <span className="font-semibold text-sea-600">①②③</span> {label}
       </p>

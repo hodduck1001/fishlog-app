@@ -234,7 +234,7 @@ export default function SpotsClient() {
   }
 
   return (
-    <div className="mt-5 flex flex-col gap-4">
+    <div className="flex flex-col gap-4">
       {/* ── 대화 ── */}
       {turns.length > 0 && (
         <div className="flex flex-col gap-2">
@@ -242,7 +242,7 @@ export default function SpotsClient() {
             type="button"
             onClick={resetChat}
             disabled={busy}
-            className="self-end rounded-md border border-ink-300 bg-surface px-3 py-1 text-xs text-ink-600 disabled:opacity-50"
+            className="min-h-9 self-end rounded-md border border-ink-300 bg-surface px-3 text-sm text-ink-600 disabled:opacity-50"
           >
             ↺ 새로 묻기
           </button>
@@ -251,7 +251,7 @@ export default function SpotsClient() {
               key={i}
               className={`max-w-[85%] text-sm ${
                 t.role === "user"
-                  ? "self-end rounded-lg bg-sea-100 px-3.5 py-2 text-sea-950"
+                  ? "self-end rounded-lg bg-sea-100 px-4 py-2 text-sea-950"
                   : "self-start py-1 text-ink-800"
               }`}
             >
@@ -269,7 +269,7 @@ export default function SpotsClient() {
         </p>
       )}
       {error && (
-        <p className="border-l-4 border-danger-500 bg-danger-50 p-3 text-sm text-danger-800">😥 {error}</p>
+        <p className="border-l-4 border-danger-500 bg-danger-50 p-3 text-sm text-danger-800">{error}</p>
       )}
 
       {/* 위치 거부·실패 → 직접 입력 */}
@@ -283,7 +283,7 @@ export default function SpotsClient() {
               placeholder="예: 태안, 여수, 부산 기장"
               className="min-w-0 flex-1 rounded-lg border border-ink-300 bg-surface px-3 py-2 text-base"
             />
-            <button type="submit" className="shrink-0 rounded-lg bg-coral-400 px-4 font-semibold text-ink-950 active:bg-coral-500">
+            <button type="submit" className="shrink-0 rounded-lg border border-sea-500 bg-surface px-4 font-semibold text-sea-800 active:bg-sea-50">
               찾기
             </button>
           </div>
@@ -292,14 +292,14 @@ export default function SpotsClient() {
 
       {/* ── 입력창 + 예시 질문 ── */}
       <div className="flex flex-col gap-2">
-        <div className="flex flex-wrap gap-1.5">
+        <div className="flex flex-wrap gap-2">
           {EXAMPLES.map((ex) => (
             <button
               key={ex}
               type="button"
               disabled={busy}
               onClick={() => ask(ex)}
-              className="rounded-md border border-sea-200 bg-surface px-3 py-1.5 text-xs text-sea-800 disabled:opacity-50"
+              className="min-h-9 rounded-md border border-sea-200 bg-surface px-3 text-xs text-sea-800 disabled:opacity-50"
             >
               {ex}
             </button>
@@ -337,23 +337,25 @@ export default function SpotsClient() {
 
       {/* ── 결과 ── */}
       {result && (
-        <ResultView
-          result={result}
-          location={usedLocation}
-          busy={busy}
-          onRetryLimits={(limits) =>
-            result.status === "none_within" &&
-            retry(
-              limits,
-              result.speciesName,
-              `🔁 ${formatLimit({ minutes: limits.maxTravelMinutes, km: limits.maxDistanceKm })}로 다시 찾기`,
-            )
-          }
-          onOtherFish={() => retry({ speciesId: ANY_SPECIES }, "아무 어종", "🐟 다른 어종 추천 보기")}
-        />
+        <div className="border-t border-ink-200 pt-5">
+          <ResultView
+            result={result}
+            location={usedLocation}
+            busy={busy}
+            onRetryLimits={(limits) =>
+              result.status === "none_within" &&
+              retry(
+                limits,
+                result.speciesName,
+                `🔁 ${formatLimit({ minutes: limits.maxTravelMinutes, km: limits.maxDistanceKm })}로 다시 찾기`,
+              )
+            }
+            onOtherFish={() => retry({ speciesId: ANY_SPECIES }, "아무 어종", "🐟 다른 어종 추천 보기")}
+          />
+        </div>
       )}
 
-      <div className="flex flex-col gap-1 text-center text-xs text-ink-500">
+      <div className="flex flex-col gap-1 border-t border-ink-200 pt-4 text-xs text-ink-500">
         <p>출항지·어종 정보는 참고용이며 실제 출조 어종은 선사에 확인하세요</p>
         <p>
           데이터 출처: 국립해양조사원 바다낚시지수 (공공데이터포털) · 조석: 국립해양조사원 조석예보(공공데이터포털) ·
@@ -404,7 +406,8 @@ function ResultView({
   if (result.status === "nodata" || result.status === "error") {
     return (
       <div className="border-l-4 border-caution-500 bg-caution-50 p-4 text-sm text-caution-900">
-        {result.status === "nodata" ? "🔍" : "😥"} {result.message}
+        {result.status === "nodata" && "🔍 "}
+        {result.message}
       </div>
     );
   }
@@ -430,6 +433,7 @@ function ResultView({
           spot={s}
           origin={location}
           showFish={result.anySpecies}
+          featured={s.rank === 1}
         />
       ))}
       <p className="text-xs text-ink-500">
@@ -522,7 +526,7 @@ function NoneWithinView({
               <li key={`${f.fishName}-${f.pointName}`} className="flex flex-col gap-1 py-2 text-sm">
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-bold">🎯 {f.fishName} · {f.pointName}</span>
-                  <GradeBadge grade={f.grade} level={f.gradeLevel} />
+                  <GradeBadge grade={f.grade} level={f.gradeLevel} size="sm" />
                 </div>
                 <span className="text-ink-600">
                   {formatDateKeyShort(f.date)} {f.session}

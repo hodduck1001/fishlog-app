@@ -3,7 +3,7 @@
 
 export default function AiBadge({ children }: { children: React.ReactNode }) {
   return (
-    <span className="inline-block self-start rounded-sm border border-sea-300 bg-sea-50 px-2 py-0.5 text-xs font-semibold text-sea-800">
+    <span className="inline-block self-start rounded-sm border border-sea-300 bg-sea-50 px-2 py-1 text-xs font-semibold text-sea-800">
       🤖 {children}
     </span>
   );

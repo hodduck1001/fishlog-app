@@ -19,7 +19,7 @@ export default function NewCatchForm() {
   return (
     <>
       {h && !handoff && (
-        <p className="mt-4 border-l-4 border-caution-500 bg-caution-50 p-3 text-sm text-caution-900">
+        <p className="mb-4 border-l-4 border-caution-500 bg-caution-50 p-3 text-sm text-caution-900">
           넘겨받은 판별 결과를 찾지 못했어요(다른 탭이거나 이미 저장한 기록일 수 있어요). 사진을 다시 골라 주세요.
         </p>
       )}

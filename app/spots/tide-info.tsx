@@ -1,11 +1,11 @@
 "use client";
 
 // 물때 설명 ⓘ 버튼 + 팝업 (사리(대조기)·조금(소조기)·중간 물때, 해당하는 칸은 강조). 바깥을 누르거나 Esc를 누르면 닫힘
-//  - TideInfo: 카드의 "🌊 물때 ⓘ 사리(대조기)" 항목 (바다낚시지수 API의 물때 "대조기"를 tideLabel로 바꿔 표시)
-//  - 조석 상자(tide-box.tsx)의 "물살 ⓘ"에서도 같은 팝업을 씀
+//  - 추천 카드 위쪽 핵심 숫자(key-facts.tsx)의 "물때 ⓘ", "조차 · 물살 ⓘ"에서 씀
+//  - InfoTip: 조석 상세(tide-box.tsx)의 "바닷물 높이 ⓘ" 같은 한 줄 설명
 
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
-import { TIDE_INFO, getTideKind, tideLabel, type TideKind } from "@/lib/tide";
+import { TIDE_INFO, type TideKind } from "@/lib/tide";
 
 /** 팝업 열림 상태 + 바깥 클릭·Esc로 닫기. boxRef는 버튼과 팝업을 감싸는 요소에 붙임 */
 export function useTideHelp() {
@@ -42,7 +42,7 @@ export function TideHelpButton({ help, label }: { help: TideHelp; label: string 
       aria-expanded={help.open}
       aria-controls={help.popupId}
       aria-label={label}
-      className="-my-1 mx-0.5 inline-flex h-6 w-6 items-center justify-center rounded-full align-middle text-sm font-normal text-sea-700 hover:bg-sea-100"
+      className="-my-1 mx-1 inline-flex h-6 w-6 items-center justify-center rounded-full align-middle text-sm font-normal text-sea-700 hover:bg-sea-100"
     >
       ⓘ
     </button>
@@ -55,11 +55,13 @@ export function TideHelpPopup({
   highlight,
   highlightLabel = "이날 물때",
   footnote,
+  align = "left",
 }: {
   help: TideHelp;
   highlight: TideKind | null;
   highlightLabel?: string;
   footnote?: ReactNode;
+  align?: "left" | "right"; // 오른쪽 칸에서 열 때는 오른쪽 끝에 맞춰 화면 밖으로 나가지 않게
 }) {
   if (!help.open) return null;
   return (
@@ -67,13 +69,13 @@ export function TideHelpPopup({
       id={help.popupId}
       role="dialog"
       aria-label="물때 설명"
-      className="absolute top-full left-0 z-20 mt-1 w-[min(18rem,calc(100vw-4rem))] rounded-lg border border-ink-200 bg-surface p-3 text-xs leading-relaxed shadow-md"
+      className={`absolute top-full ${align === "right" ? "right-0" : "left-0"} z-20 mt-1 w-[min(18rem,calc(100vw-4rem))] rounded-lg border border-ink-200 bg-surface p-3 text-xs leading-relaxed shadow-md`}
     >
       <ul className="flex flex-col gap-2">
         {TIDE_INFO.map((t) => (
           <li
             key={t.kind}
-            className={t.kind === highlight ? "rounded-md bg-sea-50 p-1.5 ring-1 ring-sea-300" : "p-1.5"}
+            className={t.kind === highlight ? "rounded-md bg-sea-50 p-2 ring-1 ring-sea-300" : "p-2"}
           >
             <b className="text-ink-800">
               {t.title}
@@ -87,7 +89,7 @@ export function TideHelpPopup({
       <button
         type="button"
         onClick={() => help.setOpen(false)}
-        className="mt-2 w-full rounded-md bg-ink-100 py-1.5 font-semibold text-ink-700"
+        className="mt-2 w-full rounded-md bg-ink-100 py-2 font-semibold text-ink-700"
       >
         닫기
       </button>
@@ -112,21 +114,6 @@ export function InfoTip({ label, text, children }: { label: string; text: string
           {text}
         </p>
       )}
-    </div>
-  );
-}
-
-/** 카드 데이터 칸의 "🌊 물때 ⓘ 사리(대조기)" (바다낚시지수 API 값을 낚시인 표기로) */
-export default function TideInfo({ tide }: { tide: string | null }) {
-  const { boxRef, help } = useTideHelp();
-  return (
-    <div ref={boxRef} className="relative">
-      <dt className="inline font-semibold text-ink-700">
-        🌊 물때
-        <TideHelpButton help={help} label="물때 설명 보기" />
-      </dt>
-      <dd className="inline text-ink-800">{tideLabel(tide) ?? "-"}</dd>
-      <TideHelpPopup help={help} highlight={getTideKind(tide)} />
     </div>
   );
 }

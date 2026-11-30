@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#fbf6ed", // 바탕(paper)과 같은 색 — 휴대폰 주소창이 화면과 이어져 보이게
+  themeColor: "#e0f4fe", // 배경 맨 위(canvas-top)와 같은 색 — 휴대폰 주소창이 화면과 이어져 보이게
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

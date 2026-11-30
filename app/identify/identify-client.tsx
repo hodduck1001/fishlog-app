@@ -89,7 +89,7 @@ export default function IdentifyClient() {
   const selectedSpecies = selectedId ? getSpeciesById(selectedId) : undefined;
 
   return (
-    <div className="mt-5 flex flex-col gap-4">
+    <div className="flex flex-col gap-4">
       {/* ── 1. 사진 고르기 ── */}
       <PhotoPicker onSelect={handlePhoto} disabled={isBusy} />
 
@@ -134,7 +134,7 @@ export default function IdentifyClient() {
       {/* ── 4-a. 오류 안내 ── */}
       {status === "error" && errorMessage && (
         <div className="border-l-4 border-danger-500 bg-danger-50 p-4 text-sm text-danger-800">
-          😥 {errorMessage}
+          {errorMessage}
         </div>
       )}
 
@@ -150,19 +150,24 @@ export default function IdentifyClient() {
       {/* 사진 속 마릿수(AI 추정)는 이 화면에 보여 주지 않음 (2026-11-29 요청).
           판별 결과(result.count_estimate)는 "일지에 기록하기"로 넘길 때 같이 넘어가서 /log/new 마릿수 칸에 자동으로 들어감 */}
 
-      {/* ── 5. 일지에 기록하기 (어종이 정해졌을 때) ── */}
-      {selectedSpecies && result && (
-        <button
-          type="button"
-          onClick={handleRecord}
-          className="flex h-12 items-center justify-center rounded-lg bg-coral-400 font-bold text-ink-950 active:bg-coral-500"
-        >
-          📝 이 물고기 일지에 기록하기
-        </button>
+      {/* ── 5. 어종 정보: 이름 → 법적 상태 배너 → "일지에 기록하기"(법적 상태를 본 뒤에 누르게) → 참고 정보 ── */}
+      {selectedSpecies && (
+        <SpeciesCard
+          species={selectedSpecies}
+          today={today}
+          action={
+            result && (
+              <button
+                type="button"
+                onClick={handleRecord}
+                className="flex h-14 items-center justify-center rounded-lg bg-coral-400 text-lg font-bold text-ink-950 active:bg-coral-500"
+              >
+                📝 이 물고기 일지에 기록하기
+              </button>
+            )
+          }
+        />
       )}
-
-      {/* ── 6. 어종 정보 카드 ── */}
-      {selectedSpecies && <SpeciesCard species={selectedSpecies} today={today} />}
     </div>
   );
 }

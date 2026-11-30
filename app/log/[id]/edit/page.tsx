@@ -4,7 +4,7 @@
 
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import Link from "next/link";
+import PageShell from "@/components/page-shell";
 import EditCatch from "./edit-catch";
 
 export const metadata: Metadata = {
@@ -13,17 +13,11 @@ export const metadata: Metadata = {
 
 export default function EditCatchPage({ params }: PageProps<"/log/[id]/edit">) {
   return (
-    <div className="min-h-full flex-1 text-ink-900">
-      <main className="mx-auto w-full max-w-md px-4 py-6">
-        <Link href="/log" className="text-sm text-sea-700">
-          ← 낚시 일지로
-        </Link>
-        <h1 className="mt-3 text-2xl font-bold">✏️ 기록 수정</h1>
-        <Suspense fallback={<p className="mt-10 text-center text-ink-500">불러오는 중…</p>}>
-          <EditLoader params={params} />
-        </Suspense>
-      </main>
-    </div>
+    <PageShell title="✏️ 기록 수정" back={{ href: "/log", label: "낚시 일지로" }}>
+      <Suspense fallback={<p className="py-6 text-center text-ink-500">불러오는 중…</p>}>
+        <EditLoader params={params} />
+      </Suspense>
+    </PageShell>
   );
 }
 

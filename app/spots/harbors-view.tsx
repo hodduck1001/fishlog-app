@@ -1,16 +1,17 @@
 // 낚시지수가 없는 바다 어종의 결과 화면 (억지로 포인트를 고르지 않음)
-// 회색 배지 + 제철·금어기·요청 방식에 맞는 채비·낚시대(species.json) + 지도
+// 안내 한 줄 + 제철·금어기·요청 방식에 맞는 채비·낚시대(species.json) + 지도
 // + 장소 카드: 선상 → 출항지(harbors.json) / 갯바위·방파제 → 연안 후보(바다낚시지수 갯바위 예보 지점 위치)
-//   추천 날짜(물때 점수 1위 날) · 점수 이유 · 조석(만조·간조·물때·물살) · 이동
-//   · AI 추천 이유·상황별 공략법 (실패하면 기본 문구)
+//   추천 날짜(물때 점수 1위 날) · 점수 이유 · 핵심 숫자(물때·조차·물살·만조·걸리는 시간) · AI 추천 이유
+//   "자세히 보기" 안: 간조·바닷물 높이·음력, 이동 상세, 상황별 공략법 (AI 실패하면 기본 문구)
 
 import { useMemo } from "react";
 import type { RecommendResponse, RecommendedHarbor, UserLocation } from "@/lib/spots-types";
 import type { ClosedSeasonFit, PeakSeasonFit } from "@/lib/season";
 import { formatDateKeyShort } from "@/lib/date-utils";
-import { Explain, KeyFacts, MoreDetails, RankMark, TravelBox } from "./spot-card";
+import { Explain, MoreDetails, RankMark, TravelBox, resultBoxClass } from "./spot-card";
 import AiBadge from "@/components/ai-badge";
-import TideBox from "./tide-box";
+import KeyFacts from "./key-facts";
+import TideDetails from "./tide-box";
 import KakaoMap, { type MapPlace } from "./kakao-map";
 
 type HarborsResult = Extract<RecommendResponse, { status: "harbors" }>;
@@ -42,7 +43,7 @@ export default function HarborsView({ result, location }: { result: HarborsResul
   return (
     <section className="flex flex-col gap-3">
       <p className="text-xs font-semibold text-ink-600">
-        ℹ️ 낚시지수 미제공 어종: 시즌·물때 기반 {shore ? "연안 후보" : "출항지"} 추천
+        ℹ️ 이 어종은 바다낚시지수가 없어서 시즌·물때로 {shore ? "연안 후보" : "출항지"}를 추천해요
       </p>
       {result.aiFailed ? (
         <p className="text-xs text-ink-600">
@@ -53,7 +54,7 @@ export default function HarborsView({ result, location }: { result: HarborsResul
       )}
 
       {/* 시즌·금어기·기본 채비 (species.json, 코드가 판정) — 박스 없이 위아래 구분선 */}
-      <div className="flex flex-col gap-2.5 border-y border-ink-200 py-4 text-sm">
+      <div className="flex flex-col gap-3 border-y border-ink-200 py-4 text-sm">
         <h3 className="font-bold text-ink-800">{result.speciesName} 시즌 정보</h3>
         <div>
           <p className="font-semibold text-ink-700">📅 제철</p>
@@ -80,7 +81,7 @@ export default function HarborsView({ result, location }: { result: HarborsResul
               {result.rig.bait && ` · 미끼 ${result.rig.bait}`}
             </p>
           ) : (
-            <p className="text-ink-600">species.json에 이 방식에 맞는 채비 정보가 없어요.</p>
+            <p className="text-ink-600">이 낚시 방식에 맞는 추천 채비 정보는 아직 없어요.</p>
           )}
           {result.rig.rod && <p className="text-ink-700">낚시대: {result.rig.rod}</p>}
         </div>
@@ -114,15 +115,15 @@ function HarborCard({
   shore: boolean; // 연안 후보 카드 (출항지가 아님)
 }) {
   return (
-    <article className="flex flex-col gap-3 rounded-md border border-ink-200 bg-surface p-4">
+    <article className={resultBoxClass(harbor.rank === 1)}>
       {harbor.overLimit && <p className="text-sm font-semibold text-ink-700">⚠️ {harbor.overLimit}</p>}
       <header className="flex items-start gap-3">
         <RankMark rank={harbor.rank} />
         <div className="min-w-0 flex-1">
-          <h3 className="text-lg font-bold">
+          <h3 className="text-xl font-bold">
             {shore ? "🪨" : "⚓"} {harbor.name}
           </h3>
-          <p className="text-sm text-ink-600">
+          <p className="mt-1 text-sm text-ink-600">
             {shore ? "갯바위·방파제 연안 후보 (조황 미확인)" : `${harbor.region} · ${harbor.sea} · 선상 출항지`}
           </p>
         </div>
@@ -137,7 +138,7 @@ function HarborCard({
             <span className="font-normal text-ink-500"> · 물때 점수 {harbor.tideScore}점</span>
           )}
         </p>
-        <p className="mt-0.5 text-ink-700">{harbor.tideReason}</p>
+        <p className="mt-1 text-ink-700">{harbor.tideReason}</p>
       </div>
 
       <KeyFacts tideDay={harbor.tideDay} distanceKm={harbor.distanceKm} drive={harbor.drive} />
@@ -146,7 +147,7 @@ function HarborCard({
       <Explain title="💡 추천 이유" text={harbor.reason} />
 
       <MoreDetails>
-        {harbor.tideDay && <TideBox tideDay={harbor.tideDay} />}
+        {harbor.tideDay && <TideDetails tideDay={harbor.tideDay} />}
         {(harbor.distanceKm !== null || harbor.drive) && (
           <TravelBox distanceKm={harbor.distanceKm} drive={harbor.drive} placeName={harbor.name} origin={origin} />
         )}

@@ -2,6 +2,7 @@
 
 import type { Metadata } from "next";
 import Link from "next/link";
+import PageShell from "@/components/page-shell";
 import LogClient from "./log-client";
 
 export const metadata: Metadata = {
@@ -10,22 +11,18 @@ export const metadata: Metadata = {
 
 export default function LogPage() {
   return (
-    <div className="min-h-full flex-1 text-ink-900">
-      <main className="mx-auto w-full max-w-md px-4 py-6">
-        <Link href="/" className="text-sm text-sea-700">
-          ← 홈으로
+    <PageShell
+      title="📒 낚시 일지"
+      action={
+        <Link
+          href="/log/new"
+          className="shrink-0 rounded-lg bg-coral-400 px-4 py-3 font-bold text-ink-950 active:bg-coral-500"
+        >
+          + 기록하기
         </Link>
-        <div className="mt-3 flex items-center justify-between gap-2">
-          <h1 className="text-2xl font-bold">📒 낚시 일지</h1>
-          <Link
-            href="/log/new"
-            className="rounded-lg bg-coral-400 px-4 py-2.5 font-bold text-ink-950 active:bg-coral-500"
-          >
-            + 기록하기
-          </Link>
-        </div>
-        <LogClient />
-      </main>
-    </div>
+      }
+    >
+      <LogClient />
+    </PageShell>
   );
 }

@@ -2,7 +2,7 @@
 // AI 판별 결과를 보여주는 부분.
 //  - 물고기가 아니면 → 다시 찍어 달라는 안내
 //  - 1순위 확신도가 0.6 이상 → "AI 판별: 넙치 (87%)" 한 줄
-//  - 0.6 미만 → "후보 중에서 골라주세요" 버튼 목록
+//  - 0.6 미만 → "후보 중에서 골라 주세요" 버튼 목록
 // /identify, /log/new 에서 같이 사용합니다.
 
 import type { IdentifyResult } from "@/lib/identify-types";
@@ -38,7 +38,7 @@ export default function CandidatePicker({ result, selectedId, onSelect }: Props)
 
       {isLowConfidence ? (
         <div>
-          <p className="font-semibold">후보 중에서 골라주세요</p>
+          <p className="font-semibold">후보 중에서 골라 주세요</p>
           <p className="mt-1 text-xs text-ink-500">
             AI가 확신하기 어려운 사진이에요. 목록에 없는 어종일 수도 있어요.
           </p>
@@ -56,7 +56,7 @@ export default function CandidatePicker({ result, selectedId, onSelect }: Props)
               >
                 <span className="font-semibold">{c.name_ko}</span>
                 <span className="ml-2 text-xs text-ink-500">
-                  가능성 {Math.round(c.confidence * 100)}%
+                  확신도 {Math.round(c.confidence * 100)}%
                 </span>
                 <p className="mt-1 text-xs text-ink-600">{c.reason}</p>
               </button>

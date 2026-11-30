@@ -51,7 +51,7 @@ export default function MonthlyReport({ stats }: { stats: LogStats }) {
             AI가 이번 달을 정리하는 중…
           </>
         ) : (
-          `✨ AI 월간 리포트${report.status === "done" ? " 다시 만들기" : ""}`
+          `🤖 AI 월간 리포트${report.status === "done" ? " 다시 만들기" : " 만들기"}`
         )}
       </button>
 
@@ -66,7 +66,7 @@ export default function MonthlyReport({ stats }: { stats: LogStats }) {
         </div>
       )}
       {report.status === "error" && (
-        <p className="mt-3 text-sm text-danger-700">😥 {report.message}</p>
+        <p className="mt-3 text-sm text-danger-700">{report.message}</p>
       )}
     </div>
   );

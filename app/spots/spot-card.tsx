@@ -1,53 +1,64 @@
-// 추천 포인트 카드 1장 (1~3위만 테두리 상자로).
-//  - 늘 보임: 순위·포인트명·낚시지수, 날짜·시간대·방식, 핵심 숫자(물때·조차·만조·걸리는 시간), AI 추천 이유
-//  - "자세히 보기" 안: 물때(ⓘ 설명)·파고·수온·출항지, 조석(만조·간조·물살), 이동(차 + 배, 카카오맵 길찾기), AI 공략법
+// 추천 포인트 카드 1장 (1~3위만 테두리 상자, 1위는 연한 청록 바탕으로 살짝 강조).
+//  - 늘 보임: 큰 순위 숫자·포인트명·낚시지수, 날짜·시간대·방식, 핵심 숫자(KeyFacts: 물때·조차·물살·만조·걸리는 시간), AI 추천 이유
+//  - "자세히 보기" 안 (위와 겹치지 않는 것만): 파고·수온·가까운 출항지, 간조·바닷물 높이·음력(TideDetails),
+//    이동 상세(직선거리·차 이동거리·섬이면 차 + 배, 카카오맵 길찾기), AI 공략법
 
-import type { DriveInfo, GradeLevel, RecommendedSpot, TideDayInfo, UserLocation } from "@/lib/spots-types";
+import type { DriveInfo, GradeLevel, RecommendedSpot, UserLocation } from "@/lib/spots-types";
 import { formatDateKeyShort } from "@/lib/date-utils";
-import { mulddaeLabel, tideLabel } from "@/lib/tide";
-import { SHIP_KMH, formatDuration, getTravel } from "@/lib/travel";
-import TideInfo from "./tide-info";
-import TideBox, { formatRange } from "./tide-box";
+import { SHIP_KMH, formatDuration } from "@/lib/travel";
+import KeyFacts from "./key-facts";
+import TideDetails from "./tide-box";
 
-/** 낚시지수 5단계: 연한 청록(매우나쁨) → 중간 청록(매우좋음). 글자로도 단계를 씀 */
+/** 낚시지수 5단계: 청록 진하기로 구분(연한 → 중간), 글자로도 단계를 씀 */
 const GRADE_STYLE: Record<GradeLevel, string> = {
-  5: "bg-sea-400 text-sea-950", // 매우좋음
+  5: "bg-sea-400 text-sea-950 ring-1 ring-sea-500", // 매우좋음
   4: "bg-sea-300 text-sea-950", // 좋음
   3: "bg-sea-200 text-sea-900", // 보통
   2: "bg-sea-100 text-sea-900", // 나쁨
-  1: "bg-sea-50 text-sea-900 ring-1 ring-sea-200", // 매우나쁨
+  1: "bg-surface text-sea-800 ring-1 ring-sea-200", // 매우나쁨
 };
 
-export function GradeBadge({ grade, level }: { grade: string; level: GradeLevel }) {
+export function GradeBadge({ grade, level, size = "md" }: { grade: string; level: GradeLevel; size?: "sm" | "md" }) {
   return (
-    <span className={`shrink-0 rounded-sm px-2 py-0.5 text-xs font-bold ${GRADE_STYLE[level]}`}>
+    <span
+      className={`shrink-0 rounded-sm px-2 py-1 font-bold ${size === "md" ? "text-sm" : "text-xs"} ${GRADE_STYLE[level]}`}
+    >
       낚시지수 {grade}
     </span>
   );
+}
+
+/** 추천 결과 상자 (포인트·출항지 카드 공용). 1위만 연한 청록 바탕 + 진한 테두리 */
+export function resultBoxClass(featured: boolean): string {
+  return `flex flex-col gap-3 rounded-md border p-4 ${
+    featured ? "border-sea-400 bg-sea-50" : "border-ink-200 bg-surface"
+  }`;
 }
 
 export default function SpotCard({
   spot,
   origin,
   showFish = false,
+  featured = false,
 }: {
   spot: RecommendedSpot;
   origin: UserLocation | null; // 이동 기준 위치 (카카오맵 길찾기 링크의 출발지)
   showFish?: boolean; // 아무 어종 추천이면 대상 어종 표시
+  featured?: boolean; // 1위 카드
 }) {
   const hasTravel = spot.distanceKm !== null || spot.drive !== null;
 
   return (
-    <article className="flex flex-col gap-3 rounded-md border border-ink-200 bg-surface p-4">
+    <article className={resultBoxClass(featured)}>
       {/* 이동 조건을 넘는 곳 (대안으로 보여줄 때) */}
       {spot.overLimit && <p className="text-sm font-semibold text-ink-700">⚠️ {spot.overLimit}</p>}
 
-      {/* 제목 줄 */}
+      {/* 제목 줄: 큰 순위 숫자 + 포인트명 + 낚시지수 */}
       <header className="flex items-start gap-3">
         <RankMark rank={spot.rank} />
         <div className="min-w-0 flex-1">
-          <h3 className="text-lg font-bold">{spot.pointName}</h3>
-          <p className="text-sm text-ink-600 tabular-nums">
+          <h3 className="text-xl font-bold">{spot.pointName}</h3>
+          <p className="mt-1 text-sm text-ink-600 tabular-nums">
             {/* 바다낚시지수 "갯바위" 구분은 갯바위·방파제(연안) 모두 해당 */}
             {formatDateKeyShort(spot.date)} {spot.session} · {spot.method === "선상" ? "🚤 선상" : "🪨 갯바위·방파제"}
             {showFish && <> · 대상 {spot.targetFish}</>}
@@ -57,7 +68,7 @@ export default function SpotCard({
       </header>
 
       {spot.drive?.status === "island" && (
-        <p className="text-xs font-semibold text-sea-800">🚢 배로 이동해야 하는 섬 포인트예요</p>
+        <p className="text-sm font-semibold text-sea-800">🚢 배로 이동해야 하는 섬 포인트예요</p>
       )}
 
       <KeyFacts tideDay={spot.tideDay} tide={spot.tide} distanceKm={spot.distanceKm} drive={spot.drive} />
@@ -65,30 +76,31 @@ export default function SpotCard({
       <Explain title="💡 추천 이유" text={spot.reason} />
 
       <MoreDetails>
-        {/* 데이터 (바다낚시지수 원본 값) */}
-        <dl className="grid grid-cols-2 gap-x-3 gap-y-1.5 text-sm">
-          <TideInfo tide={spot.tide} />
-          <Item label="파고" value={spot.waveHeight} />
-          <Item label="수온" value={spot.waterTemp} />
+        {/* 바다낚시지수 원본 값 중 위에 없는 것 */}
+        <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
+          <dt className="text-ink-500">파고</dt>
+          <dd className="text-ink-800 tabular-nums">{spot.waveHeight ?? "-"}</dd>
+          <dt className="text-ink-500">수온</dt>
+          <dd className="text-ink-800 tabular-nums">{spot.waterTemp ?? "-"}</dd>
           {spot.harbor && (
-            <div className="col-span-2">
-              <dt className="inline font-semibold text-ink-700">⚓ 가까운 출항지 </dt>
-              <dd className="inline text-ink-800">
-                {spot.harbor.name} (포인트에서 약 <span className="tabular-nums">{spot.harbor.distanceKm}km</span>)
+            <>
+              <dt className="text-ink-500">출항지</dt>
+              <dd className="text-ink-800">
+                ⚓ {spot.harbor.name} (포인트에서 약 <span className="tabular-nums">{spot.harbor.distanceKm}km</span>)
                 {!spot.harbor.hasSpecies && (
                   <span className="block text-xs text-ink-500">
                     이 항구의 해당 어종 출조 여부는 선사에 확인해 주세요.
                   </span>
                 )}
               </dd>
-            </div>
+            </>
           )}
         </dl>
 
-        {/* 조석: 만조·간조 시각, 음력 물때, 물살 (조석예보 API, 못 불러오면 생략) */}
-        {spot.tideDay && <TideBox tideDay={spot.tideDay} />}
+        {/* 조석 중 위에 없는 것: 간조·바닷물 높이·음력 (조석예보 API, 못 불러오면 생략) */}
+        {spot.tideDay && <TideDetails tideDay={spot.tideDay} />}
 
-        {/* 이동: 직선거리 · 차 이동거리 · 걸리는 시간 (기준 위치가 있을 때만) */}
+        {/* 이동 상세 (걸리는 시간은 위에 있음) */}
         {hasTravel && (
           <TravelBox distanceKm={spot.distanceKm} drive={spot.drive} placeName={spot.pointName} origin={origin} />
         )}
@@ -99,55 +111,15 @@ export default function SpotCard({
   );
 }
 
-/** 순위 표시 (포인트·출항지 카드 공용) */
+/** 큰 순위 숫자 (포인트·출항지 카드 공용) */
 export function RankMark({ rank }: { rank: number }) {
   return (
-    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-sea-600 font-bold text-white tabular-nums">
+    <span
+      aria-label={`${rank}위`}
+      className="w-7 shrink-0 text-center text-3xl leading-none font-bold text-sea-700 tabular-nums"
+    >
       {rank}
     </span>
-  );
-}
-
-/** 카드 위쪽 핵심 숫자 4칸: 물때 · 조차(물살) · 만조 · 걸리는 시간 (없는 값은 칸을 뺌) */
-export function KeyFacts({
-  tideDay,
-  tide = null,
-  distanceKm,
-  drive,
-}: {
-  tideDay: TideDayInfo | null;
-  tide?: string | null; // 바다낚시지수 API 물때 (조석 정보가 없을 때만 씀)
-  distanceKm: number | null;
-  drive: DriveInfo | null;
-}) {
-  const travel = getTravel(distanceKm, drive);
-  const mulddae = tideDay ? mulddaeLabel(tideDay.mulddae) : tideLabel(tide);
-  const facts: { label: string; value: string }[] = [];
-  if (mulddae) facts.push({ label: "물때", value: mulddae });
-  if (tideDay) {
-    facts.push({ label: "조차 · 물살", value: `${formatRange(tideDay.rangeCm)} · ${tideDay.strength}` });
-    facts.push({
-      label: "만조",
-      value: tideDay.highs.length > 0 ? tideDay.highs.map((e) => e.time).join(" · ") : "-",
-    });
-  }
-  if (travel) {
-    facts.push({
-      label: drive?.status === "island" ? "걸리는 시간(차+배)" : "걸리는 시간",
-      value: `${travel.estimated ? "약 " : ""}${formatDuration(travel.minutes)}`,
-    });
-  }
-  if (facts.length === 0) return null;
-
-  return (
-    <dl className="grid grid-cols-2 gap-x-4 gap-y-2 border-y border-ink-200 py-3">
-      {facts.map((f) => (
-        <div key={f.label} className="min-w-0">
-          <dt className="text-xs text-ink-500">{f.label}</dt>
-          <dd className="font-semibold text-ink-900 tabular-nums">{f.value}</dd>
-        </div>
-      ))}
-    </dl>
   );
 }
 
@@ -157,16 +129,16 @@ export function Explain({ title, text }: { title: string; text: string }) {
   return (
     <div className="text-sm leading-relaxed">
       <p className="font-semibold text-ink-800">{title}</p>
-      <p className="mt-0.5 text-ink-700">{text}</p>
+      <p className="mt-1 text-ink-700">{text}</p>
     </div>
   );
 }
 
-/** 접었다 펴는 "자세히 보기" (조석·이동·공략법) */
+/** 접었다 펴는 "자세히 보기" (위 요약에 없는 조석·이동·공략법) */
 export function MoreDetails({ children }: { children: React.ReactNode }) {
   return (
-    <details className="group border-t border-ink-200 pt-1">
-      <summary className="flex cursor-pointer list-none items-center justify-between gap-2 py-2 text-sm font-semibold text-sea-700 [&::-webkit-details-marker]:hidden">
+    <details className="group border-t border-ink-200">
+      <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 text-sm font-semibold text-sea-700 [&::-webkit-details-marker]:hidden">
         <span>
           자세히 보기 <span className="font-normal text-ink-500">· 조석 · 이동 · 공략법</span>
         </span>
@@ -174,7 +146,7 @@ export function MoreDetails({ children }: { children: React.ReactNode }) {
           ▾
         </span>
       </summary>
-      <div className="flex flex-col gap-4 pt-2 pb-1">{children}</div>
+      <div className="flex flex-col gap-4 pt-1 pb-1">{children}</div>
     </details>
   );
 }
@@ -196,7 +168,7 @@ function kakaoRouteUrl(origin: UserLocation, drive: CarDrive): string {
   return `https://map.kakao.com/link/from/${from},${origin.lat},${origin.lng}/to/${to},${drive.destLat},${drive.destLng}`;
 }
 
-/** 이동 정보 (추천 포인트 카드·출항지 카드 공용, "자세히 보기" 안) */
+/** 이동 상세 (추천 포인트 카드·출항지 카드 공용, "자세히 보기" 안 — 걸리는 시간은 카드 위 요약에 있음) */
 export function TravelBox({
   distanceKm,
   drive,
@@ -209,7 +181,6 @@ export function TravelBox({
   origin: UserLocation | null;
 }) {
   const car = drive?.status === "ok" || drive?.status === "island" ? drive : null;
-  const travel = getTravel(distanceKm, drive);
   const originName = origin ? (origin.source === "gps" ? "내 위치" : origin.label) : "출발지";
 
   return (
@@ -218,14 +189,11 @@ export function TravelBox({
         🚗 이동
         {origin && <span className="font-normal text-ink-500"> · {originName} 출발</span>}
       </p>
-      <dl className="mt-2 grid grid-cols-3 gap-x-3">
-        <Stat label="직선거리" value={distanceKm !== null ? `${distanceKm}km` : "-"} />
-        <Stat label="차 이동거리" value={car ? `${car.distanceKm}km` : "-"} />
-        <Stat
-          label={drive?.status === "island" ? "걸리는 시간(차+배)" : "걸리는 시간"}
-          value={travel ? `${travel.estimated ? "약 " : ""}${formatDuration(travel.minutes)}` : "-"}
-          strong
-        />
+      <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
+        <dt className="text-ink-500">직선거리</dt>
+        <dd className="text-ink-800 tabular-nums">{distanceKm !== null ? `${distanceKm}km` : "-"}</dd>
+        <dt className="text-ink-500">차 이동거리</dt>
+        <dd className="text-ink-800 tabular-nums">{car ? `${car.distanceKm}km` : "-"}</dd>
       </dl>
 
       {/* 섬: 차 → 배 2단계 */}
@@ -277,24 +245,6 @@ export function TravelBox({
           길찾기 서버에서 답을 받지 못했어요. 걸리는 시간은 직선거리로 어림한 값이에요.
         </p>
       )}
-    </div>
-  );
-}
-
-function Stat({ label, value, strong }: { label: string; value: string; strong?: boolean }) {
-  return (
-    <div className="min-w-0">
-      <dt className="text-xs text-ink-500">{label}</dt>
-      <dd className={`font-bold tabular-nums ${strong ? "text-sea-700" : "text-ink-800"}`}>{value}</dd>
-    </div>
-  );
-}
-
-function Item({ label, value }: { label: string; value: string | null }) {
-  return (
-    <div>
-      <dt className="inline font-semibold text-ink-700">{label} </dt>
-      <dd className="inline text-ink-800">{value ?? "-"}</dd>
     </div>
   );
 }

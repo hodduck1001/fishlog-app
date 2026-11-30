@@ -96,7 +96,7 @@ export default function GearCombobox({ label, value, onChange, mine, recommended
       // 마우스로 누를 때 입력칸에서 포커스가 빠지지 않게 (터치·클릭 선택은 onClick)
       onMouseDown={(e) => e.preventDefault()}
       onClick={() => pick(opt)}
-      className={`flex cursor-pointer items-center gap-2 px-3 py-2.5 text-sm ${
+      className={`flex cursor-pointer items-center gap-2 px-3 py-3 text-sm ${
         i === active ? "bg-sea-100" : "active:bg-sea-50"
       }`}
     >
@@ -104,7 +104,7 @@ export default function GearCombobox({ label, value, onChange, mine, recommended
       <span className="min-w-0 flex-1 break-keep">{opt}</span>
       {/* 추천 항목 중 내 기록에도 있는 것 */}
       {i < recShown.length && usedByMe.has(normalize(opt)) && (
-        <span className="shrink-0 rounded bg-sea-50 px-1.5 py-0.5 text-xs font-semibold text-sea-700">
+        <span className="shrink-0 rounded bg-sea-50 px-2 py-1 text-xs font-semibold text-sea-700">
           내가 씀
         </span>
       )}
@@ -134,7 +134,7 @@ export default function GearCombobox({ label, value, onChange, mine, recommended
           onClick={() => !open && openList()}
           onKeyDown={onKeyDown}
           autoComplete="off"
-          className="w-full rounded-lg border border-ink-300 bg-surface py-2.5 pr-16 pl-3 text-base text-ink-900"
+          className="w-full rounded-lg border border-ink-300 bg-surface py-3 pr-16 pl-3 text-base text-ink-900"
         />
         {/* 지우기 · 목록 열기/닫기 */}
         <div className="absolute inset-y-0 right-1 flex items-center">
@@ -172,7 +172,7 @@ export default function GearCombobox({ label, value, onChange, mine, recommended
         >
           {recShown.length > 0 && (
             <ul role="group" aria-label="추천">
-              <li role="presentation" className="sticky top-0 bg-sea-50 px-3 py-1.5 text-xs font-semibold text-sea-800">
+              <li role="presentation" className="sticky top-0 bg-sea-50 px-3 py-2 text-xs font-semibold text-sea-800">
                 추천
               </li>
               {recShown.map((opt, i) => option(opt, i))}
@@ -180,7 +180,7 @@ export default function GearCombobox({ label, value, onChange, mine, recommended
           )}
           {mineShown.length > 0 && (
             <ul role="group" aria-label="내가 쓴 것">
-              <li role="presentation" className="sticky top-0 bg-sea-50 px-3 py-1.5 text-xs font-semibold text-sea-800">
+              <li role="presentation" className="sticky top-0 bg-sea-50 px-3 py-2 text-xs font-semibold text-sea-800">
                 내가 쓴 것
               </li>
               {mineShown.map((opt, i) => option(opt, recShown.length + i))}

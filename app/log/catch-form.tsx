@@ -468,7 +468,7 @@ function CatchForm({
       />
       {isUndersized && minSize && (
         <p className="border-l-4 border-caution-500 bg-caution-50 p-3 text-sm font-semibold text-caution-900">
-          🚫 방류 대상이에요! {withTopic(species?.name_ko ?? "")} {minSize.measure}{" "}
+          ⚠️ 방류 대상이에요. {withTopic(species?.name_ko ?? "")} {minSize.measure}{" "}
           {minSize.value}
           {minSize.unit} 이하는 잡으면 안 돼요.
         </p>
@@ -487,7 +487,7 @@ function CatchForm({
   const fingerSection = (
     <Section title="📏 최대어 크기 (지)">
       <Hint>지 = 갈치 몸통 폭을 손가락 개수로 잰 단위</Hint>
-      <div role="group" aria-label="크기(지) 고르기" className="grid grid-cols-5 gap-1.5">
+      <div role="group" aria-label="크기(지) 고르기" className="grid grid-cols-5 gap-2">
         {FINGER_SIZE_OPTIONS.map((v) => {
           const picked = fingerText !== "" && fingerNum === v;
           return (
@@ -547,7 +547,7 @@ function CatchForm({
   );
 
   return (
-    <form onSubmit={handleSave} className="mt-5 flex flex-col gap-4">
+    <form onSubmit={handleSave} className="flex flex-col gap-4">
       {/* ── 사진 ── */}
       <Section title="📷 사진">
         <PhotoPicker onSelect={handlePhoto} disabled={saving} />
@@ -582,7 +582,7 @@ function CatchForm({
         )}
         {ai.status === "error" && (
           <p className="border-l-4 border-danger-500 bg-danger-50 p-3 text-sm text-danger-800">
-            😥 {ai.message} 아래에서 직접 골라 주세요.
+            {ai.message} 아래에서 직접 골라 주세요.
           </p>
         )}
         {ai.status === "done" && (
@@ -631,7 +631,7 @@ function CatchForm({
           <div className="text-xs text-ink-500">
             <p>{closedNotice.text}</p>
             {closedNotice.note && !inPeriodWarning && (
-              <p className="mt-0.5 text-xs text-ink-500">※ {closedNotice.note}</p>
+              <p className="mt-1 text-xs text-ink-500">※ {closedNotice.note}</p>
             )}
           </div>
         )}
@@ -641,7 +641,7 @@ function CatchForm({
 
       <Section title="📍 낚시 방식·위치">
         {/* 낚시 방식: 다시 누르면 선택 해제 (예전 기록처럼 비워 둘 수 있음) */}
-        <div role="group" aria-label="낚시 방식" className="grid grid-cols-3 gap-1.5">
+        <div role="group" aria-label="낚시 방식" className="grid grid-cols-3 gap-2">
           {FISHING_TYPES.map((t) => (
             <button
               key={t}
@@ -757,12 +757,12 @@ function CatchForm({
           <span className="text-sm whitespace-nowrap text-ink-600">마리</span>
         </div>
         {countFromAi && (
-          <span className="self-start rounded-sm border border-sea-300 bg-sea-50 px-2 py-0.5 text-xs font-semibold text-sea-800">
+          <span className="self-start rounded-sm border border-sea-300 bg-sea-50 px-2 py-1 text-xs font-semibold text-sea-800">
             🤖 AI 추정 · 수정 가능
           </span>
         )}
         {countNotice && (
-          <p className="border-l-4 border-caution-500 bg-caution-50 p-2.5 text-sm text-caution-900">⚠️ {countNotice}</p>
+          <p className="border-l-4 border-caution-500 bg-caution-50 p-3 text-sm text-caution-900">⚠️ {countNotice}</p>
         )}
         {ai.status === "loading" && !initial && <Hint>AI가 사진 속 마릿수도 세는 중…</Hint>}
       </Section>
@@ -830,7 +830,7 @@ function CatchForm({
 
       {saveError && (
         <p className="border-l-4 border-danger-500 bg-danger-50 p-3 text-sm text-danger-800">
-          😥 {saveError}
+          {saveError}
         </p>
       )}
 
@@ -873,11 +873,11 @@ function convertWeightText(text: string, from: WeightUnit, to: WeightUnit): stri
 
 
 const inputClass =
-  "w-full rounded-lg border border-ink-300 bg-surface px-3 py-2.5 text-base text-ink-900";
+  "w-full rounded-lg border border-ink-300 bg-surface px-3 py-3 text-base text-ink-900";
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="flex flex-col gap-2 border-t border-ink-200 pt-4">
+    <section className="flex flex-col gap-2 border-t border-ink-200 pt-4 first:border-t-0 first:pt-0">
       <h2 className="font-semibold text-ink-800">{title}</h2>
       {children}
     </section>

@@ -8,6 +8,7 @@
 import type { LogStats, RankingKind, SpotRow, YearSummary } from "@/lib/stats";
 import { MonthlyTrendChart } from "./stats-charts";
 import MonthlyReport from "./monthly-report";
+import Segmented from "@/components/segmented";
 
 export type RankingTab = "year" | "month";
 
@@ -38,11 +39,14 @@ export default function StatsSection(props: Props) {
     <div className="flex flex-col gap-6">
       {/* ── 1. 연간 요약 ── */}
       <Block title={`🗓️ ${y.year}년 연간 요약`}>
-        <dl className="grid grid-cols-3 gap-x-4 gap-y-3">
-          <Stat label="총 마릿수" value={`${y.total}마리`} />
+        {/* 핵심 숫자 2개는 크게, 나머지는 작게 */}
+        <dl className="grid grid-cols-2 gap-x-4">
+          <Stat big label="총 마릿수" value={`${y.total}마리`} />
+          <Stat big label="최다 어종" value={y.topSpecies?.name ?? "-"} sub={y.topSpecies ? `${y.topSpecies.count}마리` : undefined} />
+        </dl>
+        <dl className="grid grid-cols-3 gap-x-4 border-t border-ink-200 pt-3">
           <Stat label="잡은 어종" value={`${y.speciesCount}종`} />
           <Stat label="출조 일수" value={`${y.tripDays}일`} />
-          <Stat label="최다 어종" value={y.topSpecies?.name ?? "-"} sub={y.topSpecies ? `${y.topSpecies.count}마리` : undefined} />
           {/* 최대어: 길이 → 갈치 크기(지) → 무게 순서로 고름 ("42cm" / "4지" / "1.2kg") */}
           <Stat label="최대어" value={y.biggest?.label ?? "-"} sub={y.biggest?.name} />
         </dl>
@@ -50,13 +54,16 @@ export default function StatsSection(props: Props) {
 
       {/* ── 2. 이번 달(고른 달) 통계 ── */}
       <Block title={`📊 ${stats.monthLabel} 통계`}>
-        <dl className="grid grid-cols-3 gap-x-4 gap-y-3">
-          <Stat label="이달 조과" value={`${stats.totalThisMonth}마리`} />
+        <dl className="grid grid-cols-2 gap-x-4">
+          <Stat big label="이달 조과" value={`${stats.totalThisMonth}마리`} />
           <Stat
+            big
             label="최다 포획"
             value={stats.topSpeciesThisMonth?.name ?? "-"}
             sub={stats.topSpeciesThisMonth ? `${stats.topSpeciesThisMonth.count}마리` : undefined}
           />
+        </dl>
+        <dl className="grid grid-cols-3 gap-x-4 border-t border-ink-200 pt-3">
           <Stat label="이달의 최대어" value={stats.biggestThisMonth?.label ?? "-"} sub={stats.biggestThisMonth?.name} />
         </dl>
         {/* 달을 바꾸면 리포트도 새로 (key가 바뀌면 새로 만들어짐) */}
@@ -71,34 +78,32 @@ export default function StatsSection(props: Props) {
       {/* ── 4. 랭킹: [포인트] 갯바위·방파제(방식 미입력 포함) / [선사] 선상 ── */}
       <Block title={isBoat ? "🚤 많이 잡은 선사 Top 5" : "📍 많이 잡은 포인트 Top 5"}>
         {/* 포인트 / 선사, 연간 / 월간 — 같은 모양의 전환 버튼 두 줄 */}
-        <Segmented
-          items={KIND_TABS}
-          value={props.rankingKind}
-          onChange={(k) => props.onRankingKind(k as RankingKind)}
-        />
+        <Segmented items={KIND_TABS} value={props.rankingKind} onChange={props.onRankingKind} label="랭킹 종류" />
         <Segmented
           items={[
-            { key: "year", label: `연간 (${y.year}년)` },
-            { key: "month", label: `월간 (${monthNum}월)` },
+            { key: "year" as const, label: `연간 (${y.year}년)` },
+            { key: "month" as const, label: `월간 (${monthNum}월)` },
           ]}
           value={props.rankingTab}
-          onChange={(k) => props.onRankingTab(k as RankingTab)}
+          onChange={props.onRankingTab}
+          label="랭킹 기간"
         />
         {props.ranking.length > 0 ? (
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-ink-300 text-left text-xs text-ink-500">
-                <th className="w-8 py-1.5 font-semibold">순위</th>
-                <th className="py-1.5 pr-2 font-semibold">{isBoat ? "선사(시·군·구)" : "포인트(시·군·구)"}</th>
-                <th className="py-1.5 pr-2 text-right font-semibold">마릿수</th>
-                <th className="py-1.5 pr-2 font-semibold">주요 어종</th>
-                <th className="py-1.5 text-right font-semibold">최근</th>
+                <th className="w-8 py-2 font-semibold">순위</th>
+                <th className="py-2 pr-2 font-semibold">{isBoat ? "선사(시·군·구)" : "포인트(시·군·구)"}</th>
+                <th className="py-2 pr-2 text-right font-semibold">마릿수</th>
+                <th className="py-2 pr-2 font-semibold">주요 어종</th>
+                <th className="py-2 text-right font-semibold">최근</th>
               </tr>
             </thead>
             <tbody>
               {props.ranking.map((r, i) => (
                 <tr key={r.key} className="border-b border-ink-200 align-top last:border-0">
-                  <td className="py-2 text-center">{["🥇", "🥈", "🥉"][i] ?? i + 1}</td>
+                  {/* 순위는 포인트 추천과 같은 숫자 표시 */}
+                  <td className="py-2 text-center font-bold text-sea-700 tabular-nums">{i + 1}</td>
                   <td className="py-2 pr-2">
                     <button
                       type="button"
@@ -151,42 +156,16 @@ function Block({ title, note, children }: { title: string; note?: string; childr
   );
 }
 
-/** 숫자 하나: 작은 라벨 + 큰 값 (+ 보조 설명). 박스 없이 줄만 맞춤 */
-function Stat({ label, value, sub }: { label: string; value: string; sub?: string }) {
+/** 숫자 하나: 작고 연한 라벨 + 값 (+ 보조 설명). big이면 핵심 숫자로 크게. 박스 없이 줄만 맞춤 */
+function Stat({ label, value, sub, big = false }: { label: string; value: string; sub?: string; big?: boolean }) {
   return (
     <div className="min-w-0">
       <dt className="text-xs text-ink-500">{label}</dt>
-      <dd className="mt-0.5 truncate text-lg font-bold tabular-nums">{value}</dd>
-      {sub && <dd className="truncate text-xs text-ink-500">{sub}</dd>}
+      <dd className={`mt-1 truncate font-bold tabular-nums ${big ? "text-3xl text-ink-900" : "text-base text-ink-800"}`}>
+        {value}
+      </dd>
+      {sub && <dd className="truncate text-xs text-ink-500 tabular-nums">{sub}</dd>}
     </div>
   );
 }
 
-/** 전환 버튼 (일지 화면의 날짜별/어종별/지역별 탭과 같은 모양) */
-function Segmented({
-  items,
-  value,
-  onChange,
-}: {
-  items: { key: string; label: string }[];
-  value: string;
-  onChange: (key: string) => void;
-}) {
-  return (
-    <div className="grid grid-cols-2 rounded-lg border border-ink-200 bg-surface p-0.5 text-sm">
-      {items.map((t) => (
-        <button
-          key={t.key}
-          type="button"
-          aria-pressed={value === t.key}
-          onClick={() => onChange(t.key)}
-          className={`rounded-md py-1.5 font-semibold ${
-            value === t.key ? "bg-sea-100 text-sea-900" : "text-ink-600"
-          }`}
-        >
-          {t.label}
-        </button>
-      ))}
-    </div>
-  );
-}

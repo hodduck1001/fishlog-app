@@ -1,10 +1,11 @@
 "use client";
 // 낚시 일지 본문 (브라우저에서 실행).
 // 1) 화면이 열리면 Supabase에서 기록을 불러옴
-// 2) 연도·월을 고르면 lib/stats.ts로 통계를 계산해서 통계 영역에 넘김
+// 2) 맨 위 [기록 | 통계] 전환 — 기록(장부)이 먼저 보임
+// 3) 기록: 날짜별 / 어종별 / 지역별로 묶어서, 머리줄(날짜 등 + 마릿수) 아래에 구분선 목록으로 보여줌
+// 4) 통계: 연도·월을 고르면 lib/stats.ts로 계산해서 통계 영역에 넘김
 //    (연간 요약 → 이번 달 통계 → 월별 추이 → 포인트·선사 랭킹)
-// 3) 날짜별 / 어종별 / 지역별 탭으로 묶어서 카드 목록을 보여줌
-//    랭킹에서 포인트(또는 선사)를 누르면 그 포인트(그 기간) 기록만 보여줌
+//    랭킹에서 포인트(또는 선사)를 누르면 기록 화면으로 넘어가 그 포인트(그 기간) 기록만 보여줌
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
@@ -22,6 +23,7 @@ import {
   type SpotRow,
 } from "@/lib/stats";
 import { toKstMonthKey } from "@/lib/date-utils";
+import Segmented from "@/components/segmented";
 import StatsSection, { type RankingTab } from "./stats-section";
 import CatchCard from "./catch-card";
 
@@ -38,6 +40,7 @@ const TABS: { key: GroupBy; label: string }[] = [
 
 export default function LogClient() {
   const [state, setState] = useState<LoadState>({ status: "loading" });
+  const [view, setView] = useState<"list" | "stats">("list"); // 기록(장부) / 통계 전환 — 기록이 먼저
   const [tab, setTab] = useState<GroupBy>("date");
   // 고른 연도·월 (null = 아직 안 고름 → 기록을 불러온 시점의 이번 달)
   const [picked, setPicked] = useState<{ year: number; month: number } | null>(null);
@@ -128,15 +131,17 @@ export default function LogClient() {
     setSpotFilter({
       key: row.key,
       kind: rankingKind,
-      label: `${rankingKind === "boat" ? "🚤 " : ""}${[row.name, row.area].filter(Boolean).join(" · ")} (${periodLabel})`,
+      label: `${[row.name, row.area].filter(Boolean).join(" · ")} (${periodLabel})`,
       period: rankingPeriod,
     });
-    listRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    // 통계 화면에서 눌렀으니 기록 화면으로 넘어가서 목록 맨 위로
+    setView("list");
+    requestAnimationFrame(() => listRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
   }
 
   if (state.status === "loading") {
     return (
-      <p className="mt-10 flex items-center justify-center gap-2 text-ink-500">
+      <p className="flex items-center justify-center gap-2 py-6 text-ink-500">
         <span className="h-5 w-5 animate-spin rounded-full border-2 border-sea-600 border-t-transparent" />
         일지를 불러오는 중…
       </p>
@@ -145,19 +150,24 @@ export default function LogClient() {
 
   if (state.status === "error") {
     return (
-      <div className="mt-6 border-l-4 border-danger-500 bg-danger-50 p-4 text-sm text-danger-800">
-        😥 {state.message}
-      </div>
+      <div className="border-l-4 border-danger-500 bg-danger-50 p-4 text-sm text-danger-800">{state.message}</div>
     );
   }
 
   const catches = state.catches;
   if (catches.length === 0) {
     return (
-      <div className="mt-10 flex flex-col items-center gap-3 text-center text-ink-600">
+      <div className="flex flex-col items-center gap-3 py-8 text-center text-ink-600">
         <div className="text-5xl">🎣</div>
-        <p>아직 기록이 없어요.<br />첫 조과를 기록해 보세요!</p>
-        <Link href="/log/new" className="rounded-lg bg-coral-400 px-5 py-3 font-bold text-ink-950 active:bg-coral-500">
+        <p>
+          아직 기록이 없어요.
+          <br />
+          첫 조과를 기록해 보세요.
+        </p>
+        <Link
+          href="/log/new"
+          className="inline-flex min-h-11 items-center rounded-lg border border-sea-500 px-5 font-bold text-sea-800 active:bg-sea-50"
+        >
           첫 기록 남기기
         </Link>
       </div>
@@ -165,99 +175,108 @@ export default function LogClient() {
   }
 
   return (
-    <div className="mt-5 flex flex-col gap-6">
-      {/* ── 기간 고르기 ── */}
-      <div className="flex items-center gap-2">
-        <span className="text-sm font-semibold text-ink-700">📅 기간</span>
-        <select
-          value={year}
-          onChange={(e) => setPicked({ year: Number(e.target.value), month })}
-          aria-label="연도"
-          className="rounded-lg border border-ink-300 bg-surface px-2 py-1.5 text-sm"
-        >
-          {years.map((y) => (
-            <option key={y} value={y}>
-              {y}년
-            </option>
-          ))}
-        </select>
-        <select
-          value={month}
-          onChange={(e) => setPicked({ year, month: Number(e.target.value) })}
-          aria-label="월"
-          className="rounded-lg border border-ink-300 bg-surface px-2 py-1.5 text-sm"
-        >
-          {Array.from({ length: 12 }, (_, i) => i + 1).map((m) => (
-            <option key={m} value={m}>
-              {m}월
-            </option>
-          ))}
-        </select>
+    <div className="flex flex-col gap-5">
+      {/* ── 기록 | 통계 전환 (화면 단위 탭: 밑줄) ── */}
+      <div role="tablist" aria-label="일지 보기" className="-mx-4 -mt-1 grid grid-cols-2 border-b border-ink-200 px-4">
+        {(
+          [
+            { key: "list", label: `기록 ${catches.length}건` },
+            { key: "stats", label: "통계" },
+          ] as const
+        ).map((v) => (
+          <button
+            key={v.key}
+            type="button"
+            role="tab"
+            aria-selected={view === v.key}
+            onClick={() => setView(v.key)}
+            className={`-mb-px min-h-11 border-b-2 text-base font-bold tabular-nums ${
+              view === v.key ? "border-sea-600 text-sea-800" : "border-transparent text-ink-500"
+            }`}
+          >
+            {v.label}
+          </button>
+        ))}
       </div>
 
-      <StatsSection
-        monthKey={monthKey}
-        {...statsView}
-        ranking={ranking}
-        rankingKind={rankingKind}
-        onRankingKind={setRankingKind}
-        rankingTab={rankingTab}
-        onRankingTab={setRankingTab}
-        onPickSpot={pickSpot}
-      />
-
-      {/* ── 기록 목록 ── */}
-      <section ref={listRef} className="flex scroll-mt-4 flex-col gap-3 border-t border-ink-200 pt-5">
-        <h2 className="text-lg font-bold">기록 모아보기 ({listed.length}건)</h2>
-        {spotFilter && (
-          <p className="flex items-center justify-between gap-2 rounded-md bg-sea-50 px-3 py-2 text-sm text-sea-900">
-            <span>📍 {spotFilter.label} 기록만 보는 중</span>
-            <button
-              type="button"
-              onClick={() => setSpotFilter(null)}
-              className="shrink-0 rounded-md border border-sea-300 bg-surface px-2 py-1 text-xs font-semibold text-sea-800"
+      {view === "stats" ? (
+        <>
+          {/* ── 기간 고르기 (통계에만 해당) ── */}
+          <div className="flex items-center gap-2">
+            <span className="text-sm font-semibold text-ink-700">기간</span>
+            <select
+              value={year}
+              onChange={(e) => setPicked({ year: Number(e.target.value), month })}
+              aria-label="연도"
+              className="min-h-10 rounded-lg border border-ink-300 bg-surface px-2 text-sm"
             >
-              ✕ 전체 보기
-            </button>
-          </p>
-        )}
-
-        {/* 탭 버튼 */}
-        <div className="grid grid-cols-3 rounded-lg border border-ink-200 bg-surface p-0.5">
-          {TABS.map((t) => (
-            <button
-              key={t.key}
-              type="button"
-              aria-pressed={tab === t.key}
-              onClick={() => setTab(t.key)}
-              className={`rounded-md py-2 text-sm font-semibold ${
-                tab === t.key ? "bg-sea-100 text-sea-900" : "text-ink-600"
-              }`}
-            >
-              {t.label}
-            </button>
-          ))}
-        </div>
-
-        {/* 묶음별 목록 (장부처럼 제목 밑줄 + 얇은 구분선) */}
-        {groups.map((g) => (
-          <div key={g.key} className="flex flex-col">
-            <h3 className="mt-2 border-b border-ink-300 pb-1.5 text-sm font-bold text-ink-700">
-              {g.label} <span className="font-normal text-ink-500 tabular-nums">· {g.fishCount}마리</span>
-            </h3>
-            <div className="flex flex-col divide-y divide-ink-200">
-              {g.items.map((c) => (
-                <CatchCard
-                  key={c.id}
-                  item={c}
-                  showDate={tab !== "date"}
-                  onDelete={handleDelete}
-                />
+              {years.map((y) => (
+                <option key={y} value={y}>
+                  {y}년
+                </option>
               ))}
-            </div>
+            </select>
+            <select
+              value={month}
+              onChange={(e) => setPicked({ year, month: Number(e.target.value) })}
+              aria-label="월"
+              className="min-h-10 rounded-lg border border-ink-300 bg-surface px-2 text-sm"
+            >
+              {Array.from({ length: 12 }, (_, i) => i + 1).map((m) => (
+                <option key={m} value={m}>
+                  {m}월
+                </option>
+              ))}
+            </select>
           </div>
-        ))}
-      </section>
+
+          <StatsSection
+            monthKey={monthKey}
+            {...statsView}
+            ranking={ranking}
+            rankingKind={rankingKind}
+            onRankingKind={setRankingKind}
+            rankingTab={rankingTab}
+            onRankingTab={setRankingTab}
+            onPickSpot={pickSpot}
+          />
+        </>
+      ) : (
+        /* ── 기록 목록 (장부) ── */
+        <section ref={listRef} aria-label="기록 목록" className="flex scroll-mt-4 flex-col gap-4">
+          {spotFilter && (
+            <p className="flex items-center justify-between gap-2 rounded-md bg-sea-50 px-3 py-2 text-sm text-sea-900">
+              <span>
+                {spotFilter.kind === "boat" ? "🚤" : "📍"} {spotFilter.label} 기록만 보는 중 <span className="tabular-nums">({listed.length}건)</span>
+              </span>
+              <button
+                type="button"
+                onClick={() => setSpotFilter(null)}
+                className="min-h-9 shrink-0 rounded-md border border-sea-300 bg-surface px-3 text-sm font-semibold text-sea-800"
+              >
+                전체 보기
+              </button>
+            </p>
+          )}
+
+          <Segmented items={TABS} value={tab} onChange={setTab} label="기록 묶는 방법" />
+
+          {/* 묶음별 목록: 장부 머리줄(날짜·어종·지역 + 마릿수) + 얇은 구분선 */}
+          {groups.map((g) => (
+            <div key={g.key} className="flex flex-col">
+              <h3 className="sticky top-0 z-10 -mx-4 flex items-baseline justify-between gap-2 border-y border-ink-200 bg-ink-50 px-4 py-2 text-base font-bold text-ink-900">
+                <span>{g.label}</span>
+                <span className="shrink-0 text-sm font-semibold text-sea-800 tabular-nums">{g.fishCount}마리</span>
+              </h3>
+              <div className="flex flex-col divide-y divide-ink-200">
+                {g.items.map((c) => (
+                  <CatchCard key={c.id} item={c} showDate={tab !== "date"} onDelete={handleDelete} />
+                ))}
+              </div>
+            </div>
+          ))}
+        </section>
+      )}
     </div>
   );
 }

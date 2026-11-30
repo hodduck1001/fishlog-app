@@ -2,21 +2,23 @@
 
 /*
   피쉬로그 색 — "낚시꾼의 조과 노트" (PRODUCT.md › Brand Commitments)
-  - paper / surface : 밝은 미색 바탕, 그 위에 올리는 따뜻한 흰색
-  - ink   : 글씨와 구분선. 밝은 단계는 모래색, 어두운 단계는 진한 회남색
+  - canvas : 전체 배경. 아주 연한 하늘색 → (아래로) 아주 연한 바다색
+  - surface: 내용이 올라가는 흰 면 (화면마다 한 장)
+  - ink   : 글씨와 구분선. 밝은 단계는 연한 하늘빛 회색(구분선), 어두운 단계는 진한 회남색(글씨)
   - sea   : 강조(부드러운 청록). 연한 바탕 + 중간 진하기 글씨/선, 낚시지수 단계
   - coral : 주요 버튼 전용(부드러운 산호빛 주황). 경고에는 쓰지 않음
   - danger: 금어기(빨강)·오류·삭제
   - caution: 확인 필요·방류·주의(황토·노랑)
 */
 @theme {
-  --color-paper: oklch(0.975 0.013 85);
-  --color-surface: oklch(0.993 0.005 85);
+  --color-canvas-top: oklch(0.955 0.025 232);
+  --color-canvas-bottom: oklch(0.968 0.022 200);
+  --color-surface: oklch(0.995 0.003 230);
 
-  --color-ink-50: oklch(0.955 0.015 83);
-  --color-ink-100: oklch(0.93 0.017 82);
-  --color-ink-200: oklch(0.885 0.017 80);
-  --color-ink-300: oklch(0.81 0.016 78);
+  --color-ink-50: oklch(0.975 0.008 235);
+  --color-ink-100: oklch(0.95 0.012 235);
+  --color-ink-200: oklch(0.91 0.016 235);
+  --color-ink-300: oklch(0.85 0.02 235);
   --color-ink-400: oklch(0.62 0.022 250);
   --color-ink-500: oklch(0.52 0.026 250);
   --color-ink-600: oklch(0.46 0.03 250);
@@ -95,8 +97,13 @@
   color-scheme: light;
 }
 
+html {
+  background: var(--color-canvas-bottom);
+}
+
 body {
-  background: var(--color-paper);
+  /* 위에서 아래로 하늘색 → 아주 연한 바다색 (보라·핑크 없이) */
+  background: linear-gradient(180deg, var(--color-canvas-top) 0%, var(--color-canvas-bottom) 100%);
   color: var(--color-ink-900);
   font-family: var(--font-sans);
   /* 한글은 단어 중간에서 줄이 바뀌지 않게 (긴 영문·주소는 넘치지 않게 끊음) */
